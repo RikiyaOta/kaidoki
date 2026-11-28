@@ -1,0 +1,133 @@
+---
+import Layout from '../../components/Layout.astro';
+import ItemRow from '../../components/ItemRow.astro';
+import { CATEGORIES, detailPayload, loadSiteData, period } from '../../lib/data.ts';
+
+export function getStaticPaths() {
+  // 店の一覧はデータ（site-data.json）から決める。店の ID はコードに書かない
+  return Object.keys(loadSiteData().stores).map((id) => ({ params: { id } }));
+}
+
+const data = loadSiteData();
+const id = Astro.params.id as keyof typeof data.stores;
+const store = data.stores[id];
+const today = data.today;
+const items = data.store_items[id]
+  .map((i) => data.items[i])
+  .sort((a, b) => (b.score ?? 0) - (a.score ?? 0) || (a.price_tax_incl ?? 1e9) - (b.price_tax_incl ?? 1e9));
+const groups = CATEGORIES.map((cat) => ({ cat, items: items.filter((i) => i.category === cat) })).filter((g) => g.items.length);
+const cats = ['すべて', ...groups.map((g) => g.cat)];
+const todayDay = data.days[0].stores.find((s) => s.id === id);
+const flyer = todayDay?.flyer;
+const details = Object.fromEntries(items.map((it) => [it.id, detailPayload(it, today)]));
+const storeNames = Object.fromEntries(Object.values(data.stores).map((s) => [s.id, { name: s.name, theme: s.theme }]));
+---
+<Layout title={`${store.short}のお買い得 | kaidoki`} details={details} stores={storeNames}>
+  <div class={`theme-${store.theme} wrap`}>
+    <header class="head">
+      <div class="title-row">
+        <a href="../../" class="back" aria-label="トップに戻る">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
+        </a>
+        <div class="titles">
+          <h1>{store.name}</h1>
+          <span>{flyer ? `チラシ ${period(flyer.valid_from, flyer.valid_to)}・` : ''}お買い得 {items.length}件</span>
+        </div>
+      </div>
+      <label class="search">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
+        <span class="sr-only">商品名で検索</span>
+        <input type="search" id="q" placeholder="商品名でさがす（例：大根）" autocomplete="off" />
+      </label>
+    </header>
+
+    <div class="chips" role="group" aria-label="カテゴリ">
+      {cats.map((c, i) => <button type="button" class="chip" data-cat={c} aria-pressed={i === 0 ? 'true' : 'false'}>{c}</button>)}
+    </div>
+
+    <main class="list">
+      {groups.map((g) => (
+        <section class="group" data-group={g.cat}>
+          <div class="group-head">
+            <h2 class="hand">{g.cat}</h2>
+            <span data-count>{g.items.length}件</span>
+          </div>
+          <div class="card">
+            {g.items.map((item) => <ItemRow item={item} viewDate={today} today={today} />)}
+          </div>
+        </section>
+      ))}
+      <div class="empty" id="empty" hidden={groups.length > 0}>
+        <span class="hand">見つかりませんでした</span>
+        <span>{groups.length ? 'カテゴリや検索ことばを変えてみてください' : '今週のお買い得はまだありません'}</span>
+      </div>
+      <div class="foot">
+        <a class="flyer" href={flyer?.url ?? store.flyer_page} target="_blank" rel="noopener noreferrer">
+          元のチラシを見る
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6" /><path d="M20 4l-9 9" /><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></svg>
+        </a>
+        <span>生鮮品は国産のみ表示しています</span>
+      </div>
+    </main>
+  </div>
+</Layout>
+
+<script>
+  const q = document.getElementById('q') as HTMLInputElement;
+  const chips = [...document.querySelectorAll<HTMLButtonElement>('[data-cat]')];
+  let cat = 'すべて';
+  const norm = (s: string) => s.normalize('NFKC').replace(/[ァ-ン]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60)).toLowerCase();
+  function apply() {
+    const term = norm(q.value.trim());
+    let any = false;
+    document.querySelectorAll<HTMLElement>('[data-group]').forEach((g) => {
+      let n = 0;
+      g.querySelectorAll<HTMLElement>('[data-item]').forEach((row) => {
+        const ok = (cat === 'すべて' || row.dataset.category === cat) && (!term || norm(row.dataset.name ?? '').includes(term));
+        row.hidden = !ok;
+        if (ok) n++;
+      });
+      g.hidden = n === 0;
+      g.querySelector('[data-count]')!.textContent = `${n}件`;
+      any ||= n > 0;
+    });
+    document.getElementById('empty')!.hidden = any;
+  }
+  chips.forEach((c) =>
+    c.addEventListener('click', () => {
+      cat = c.dataset.cat!;
+      chips.forEach((x) => x.setAttribute('aria-pressed', String(x === c)));
+      apply();
+    }),
+  );
+  q.addEventListener('input', apply);
+</script>
+
+<style>
+  .wrap { display: flex; flex-direction: column; flex: 1; }
+  .head { display: flex; flex-direction: column; gap: 12px; padding: 14px 14px 10px; background: var(--theme-soft); border-radius: 0 0 22px 22px; }
+  .title-row { display: flex; align-items: center; gap: 4px; }
+  .back { width: 44px; height: 44px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-radius: 12px; color: var(--theme); }
+  .titles { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  h1 { margin: 0; font-size: 19px; font-weight: 700; color: var(--theme); }
+  .titles span { font-size: 12px; color: var(--theme-sub); }
+  .search { display: flex; align-items: center; gap: 8px; height: 46px; padding: 0 14px; background: var(--card); border: 1px solid var(--chip-border); border-radius: 14px; color: var(--ink-sub); }
+  .search input { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; font: inherit; font-size: 16px; color: var(--ink); }
+  .chips { display: flex; gap: 8px; padding: 12px 14px 6px; overflow-x: auto; scrollbar-width: none; }
+  .chip { flex-shrink: 0; min-height: 44px; padding: 0 16px; border-radius: 999px; font-size: 14px; font-weight: 700; cursor: pointer; border: 1px solid var(--chip-border); background: var(--card); color: var(--ink); }
+  .chip[aria-pressed='true'] { border-color: transparent; background: var(--theme); color: var(--card); }
+  .list { display: flex; flex-direction: column; gap: 14px; padding: 8px 14px 20px; }
+  .group { display: flex; flex-direction: column; gap: 6px; }
+  .group-head { display: flex; align-items: baseline; gap: 6px; padding: 0 6px; }
+  .group-head h2 { margin: 0; font-size: 16px; }
+  .group-head span { font-size: 12px; color: var(--ink-sub); }
+  .group .card { border-radius: 18px; }
+  .group :global(.item:not([hidden]) ~ .item:not([hidden])) { border-top: 1px dashed var(--line-dash); }
+  .group :global(.item) { border-top: 0; }
+  .empty { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 40px 20px; background: var(--card); border-radius: 18px; text-align: center; }
+  .empty .hand { font-size: 17px; }
+  .empty span:last-child { font-size: 13px; color: var(--ink-sub); }
+  .foot { display: flex; flex-direction: column; align-items: center; gap: 10px; padding-top: 8px; }
+  .flyer { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--chip-border); background: var(--card); color: var(--theme); font-size: 14px; font-weight: 700; text-decoration: none; }
+  .foot span { font-size: 11px; color: var(--ink-sub); }
+</style>

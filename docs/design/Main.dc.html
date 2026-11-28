@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>kaidoki トップ（今日）</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#3B332B}a:hover{color:#1F1A15}
+</style>
+</helmet>
+<div style="width: 390px; height: 1400px; box-sizing: border-box; background: #F6EFE2; color: #3B332B; font-family: 'Zen Maru Gothic', sans-serif; display: flex; flex-direction: column">
+
+  <header style="display: flex; flex-direction: column; gap: 14px; padding: 24px 18px 4px">
+    <div style="display: flex; align-items: baseline; gap: 6px">
+      <span style="font-size: 30px; font-weight: 700; letter-spacing: 0.01em">11月22日</span>
+      <span style="font-size: 16px; font-weight: 500; color: #6E6357">（日）</span>
+    </div>
+    <div style="position: relative; background: #FFFDF8; border-radius: 16px; padding: 16px 16px 14px; box-shadow: 0 1px 2px rgba(80,60,30,0.06), 0 6px 18px rgba(80,60,30,0.06)">
+      <div style="position: absolute; top: -7px; left: 22px; width: 54px; height: 14px; background: #E9DCC4; border-radius: 3px; transform: rotate(-4deg)"></div>
+      <div style="font-size: 11px; font-weight: 500; color: #6E6357; margin-bottom: 6px">きょうのトピック</div>
+      <p style="margin: 0; font-family: 'Klee One', cursive; font-weight: 600; font-size: 17px; line-height: 1.65; color: #2E2721">みどり市場は<span style="background: linear-gradient(transparent 62%, #EBD3B3 62%)">大根199円</span>の超目玉、あかね屋は<span style="background: linear-gradient(transparent 62%, #EBD3B3 62%)">ポイント3倍デー</span></p>
+    </div>
+  </header>
+
+  <main style="display: flex; flex-direction: column; gap: 14px; padding: 12px 14px 24px">
+
+    <!-- みどり市場 -->
+    <section style="background: #FFFDF8; border-radius: 20px; overflow: hidden; box-shadow: 0 1px 2px rgba(80,60,30,0.06), 0 6px 18px rgba(80,60,30,0.07)">
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 14px 16px; background: #E6EFE3">
+        <div style="display: flex; align-items: center; gap: 8px">
+          <span style="width: 10px; height: 10px; border-radius: 50%; background: #5C9A66"></span>
+          <h2 style="margin: 0; font-size: 17px; font-weight: 700; color: #3A7046">みどり市場</h2>
+        </div>
+        <span style="font-size: 12px; color: #4F5A4C">11/21（土）〜23（月・祝）</span>
+      </div>
+      <sc-for list="{{ storeA }}" as="item" hint-placeholder-count="3">
+        <a href="Detail.dc.html" style="display: flex; align-items: flex-start; gap: 12px; padding: 12px 16px; border-top: 1px dashed #E6DCCB; color: #3B332B; text-decoration: none">
+          <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+            <div style="font-size: 16px; font-weight: 700; line-height: 1.35">{{ item.name }}</div>
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 5px 6px">
+              <span style="font-size: 12px; color: #6E6357">{{ item.meta }}</span>
+              <sc-for list="{{ item.badges }}" as="b" hint-placeholder-count="1"><span style="{{ b.style }}">{{ b.label }}</span></sc-for>
+            </div>
+          </div>
+          <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px; flex-shrink: 0; padding-top: 1px">
+            <div style="display: flex; align-items: baseline; gap: 1px; color: #2E2721"><span style="font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums">{{ item.price }}</span><span style="font-size: 12px; font-weight: 500">{{ item.unit }}</span></div>
+            <sc-if value="{{ item.showSub }}" hint-placeholder-val="{{ true }}"><span style="font-size: 11px; color: #6E6357">{{ item.sub }}</span></sc-if>
+          </div>
+        </a>
+      </sc-for>
+      <div style="display: flex; flex-direction: column; gap: 8px; padding: 12px 16px 4px; border-top: 1px dashed #E6DCCB">
+        <div style="display: flex; align-items: center; gap: 8px; font-size: 13px">
+          <span style="font-size: 11px; font-weight: 700; color: #3A7046; background: #E6EFE3; border-radius: 6px; padding: 3px 7px; white-space: nowrap">明日</span>
+          <span>みどり会員 店内全商品10%引き</span>
+        </div>
+      </div>
+      <a href="StoreList.dc.html" style="display: flex; align-items: center; justify-content: center; gap: 4px; margin: 10px 12px 12px; min-height: 44px; border-radius: 12px; background: #F4ECDD; color: #3A7046; font-size: 14px; font-weight: 700; text-decoration: none">お買い得をすべて見る（58件）<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+    </section>
+
+    <!-- あかね屋 -->
+    <section style="background: #FFFDF8; border-radius: 20px; overflow: hidden; box-shadow: 0 1px 2px rgba(80,60,30,0.06), 0 6px 18px rgba(80,60,30,0.07)">
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 14px 16px; background: #F8E8DA">
+        <div style="display: flex; align-items: center; gap: 8px">
+          <span style="width: 10px; height: 10px; border-radius: 50%; background: #E08A4B"></span>
+          <h2 style="margin: 0; font-size: 17px; font-weight: 700; color: #A84F1C">あかね屋</h2>
+        </div>
+        <span style="font-size: 12px; color: #6A4E3A">11/21（土）〜23（月・祝）</span>
+      </div>
+      <sc-for list="{{ storeB }}" as="item" hint-placeholder-count="2">
+        <a href="Detail.dc.html" style="display: flex; align-items: flex-start; gap: 12px; padding: 12px 16px; border-top: 1px dashed #E6DCCB; color: #3B332B; text-decoration: none">
+          <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+            <div style="font-size: 16px; font-weight: 700; line-height: 1.35">{{ item.name }}</div>
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 5px 6px">
+              <span style="font-size: 12px; color: #6E6357">{{ item.meta }}</span>
+              <sc-for list="{{ item.badges }}" as="b" hint-placeholder-count="1"><span style="{{ b.style }}">{{ b.label }}</span></sc-for>
+            </div>
+          </div>
+          <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px; flex-shrink: 0; padding-top: 1px">
+            <div style="display: flex; align-items: baseline; gap: 1px; color: #2E2721"><span style="font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums">{{ item.price }}</span><span style="font-size: 12px; font-weight: 500">{{ item.unit }}</span></div>
+            <sc-if value="{{ item.showSub }}" hint-placeholder-val="{{ true }}"><span style="font-size: 11px; color: #6E6357">{{ item.sub }}</span></sc-if>
+          </div>
+        </a>
+      </sc-for>
+      <div style="display: flex; flex-direction: column; gap: 8px; padding: 12px 16px 4px; border-top: 1px dashed #E6DCCB">
+        <div style="display: flex; align-items: center; gap: 8px; font-size: 13px">
+          <span style="font-size: 11px; font-weight: 700; color: #A84F1C; background: #F8E8DA; border-radius: 6px; padding: 3px 7px; white-space: nowrap">今日</span>
+          <span>あかねカード会員 ポイント3倍デー</span>
+        </div>
+        <div style="display: flex; align-items: flex-start; gap: 8px; font-size: 12px; color: #6E6357">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0; margin-top: 1px"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 7.5v.5"/></svg>
+          <span>駅前店はリニューアル工事のため休業中（〜11/26）</span>
+        </div>
+      </div>
+      <a href="StoreList.dc.html" style="display: flex; align-items: center; justify-content: center; gap: 4px; margin: 10px 12px 12px; min-height: 44px; border-radius: 12px; background: #F4ECDD; color: #A84F1C; font-size: 14px; font-weight: 700; text-decoration: none">お買い得をすべて見る（71件）<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+    </section>
+
+    <!-- コープ -->
+    <section style="background: #FFFDF8; border-radius: 20px; overflow: hidden; box-shadow: 0 1px 2px rgba(80,60,30,0.06), 0 6px 18px rgba(80,60,30,0.07)">
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 14px 16px; background: #E2EBF5">
+        <div style="display: flex; align-items: center; gap: 8px">
+          <span style="width: 10px; height: 10px; border-radius: 50%; background: #5B8BC7"></span>
+          <h2 style="margin: 0; font-size: 17px; font-weight: 700; color: #2F63A0">あおぞらコープ</h2>
+        </div>
+        <span style="font-size: 12px; color: #44536A">11/21（土）〜24（火）</span>
+      </div>
+      <sc-for list="{{ storeC }}" as="item" hint-placeholder-count="1">
+        <a href="Detail.dc.html" style="display: flex; align-items: flex-start; gap: 12px; padding: 12px 16px; border-top: 1px dashed #E6DCCB; color: #3B332B; text-decoration: none">
+          <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+            <div style="font-size: 16px; font-weight: 700; line-height: 1.35">{{ item.name }}</div>
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 5px 6px">
+              <span style="font-size: 12px; color: #6E6357">{{ item.meta }}</span>
+              <sc-for list="{{ item.badges }}" as="b" hint-placeholder-count="1"><span style="{{ b.style }}">{{ b.label }}</span></sc-for>
+            </div>
+          </div>
+          <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px; flex-shrink: 0; padding-top: 1px">
+            <div style="display: flex; align-items: baseline; gap: 1px; color: #2E2721"><span style="font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums">{{ item.price }}</span><span style="font-size: 12px; font-weight: 500">{{ item.unit }}</span></div>
+            <sc-if value="{{ item.showSub }}" hint-placeholder-val="{{ true }}"><span style="font-size: 11px; color: #6E6357">{{ item.sub }}</span></sc-if>
+          </div>
+        </a>
+      </sc-for>
+      <a href="StoreList.dc.html" style="display: flex; align-items: center; justify-content: center; gap: 4px; margin: 4px 12px 12px; min-height: 44px; border-radius: 12px; background: #F4ECDD; color: #2F63A0; font-size: 14px; font-weight: 700; text-decoration: none">お買い得をすべて見る（64件）<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+    </section>
+  </main>
+
+  <nav aria-label="表示する日" style="position: sticky; bottom: 0; margin-top: auto; padding: 10px 16px 24px; background: #F6EFE2; border-top: 1px solid #E6DCCB; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+    <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="3">
+      <button type="button" onClick="{{ t.pick }}" style="{{ t.style }}">{{ t.label }}<span style="font-size: 10px; font-weight: 500; opacity: 0.85">{{ t.sub }}</span></button>
+    </sc-for>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"showBasePrice":{"editor":"boolean","default":true},"$preview":{"width":390,"height":1400}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { tab: 'today' };
+  }
+  renderVals() {
+    const showBase = this.props.showBasePrice ?? true;
+    const base = 'font-size:11px;line-height:1;padding:4px 7px;border-radius:999px;white-space:nowrap;font-weight:500;';
+    const S = {
+      time: base + 'background:#F7E4DC;color:#9C3D2E;',
+      until: base + 'background:#F1EADD;color:#5E554B;',
+      limit: base + 'padding:3px 6px;border:1px solid #D9CFC0;color:#5E554B;',
+      tag: base + 'background:#F3EAD3;color:#7A5A1E;',
+      hot: "font-family:'Klee One',cursive;font-size:12px;font-weight:600;line-height:1.2;color:#9C3D2E;border:1.5px solid #C46A57;border-radius:50% 45% 55% 48% / 60% 50% 55% 45%;padding:1px 9px 2px;transform:rotate(-3deg);display:inline-block;white-space:nowrap;"
+    };
+    const b = (kind, label) => ({ label, style: S[kind] });
+    const item = (o) => ({
+      ...o,
+      unit: o.unit ?? '円',
+      showSub: !!o.sub && (o.always || showBase)
+    });
+    const storeA = [
+      item({ name: '大根', meta: '石川・千葉産・1本', price: '215', sub: '本体199円',
+        badges: [b('hot', '超目玉'), b('time', '今日まで'), b('time', '17時まで'), b('limit', 'お一人様2本')] }),
+      item({ name: 'みかん', meta: '和歌山産・1袋', price: '410', sub: '本体380円',
+        badges: [b('time', '今日まで')] }),
+      item({ name: 'パン 各メーカー', meta: '', price: '3割引', unit: '', sub: '定価より', always: true,
+        badges: [b('tag', 'パンの日'), b('time', '今日まで')] })
+    ];
+    const storeB = [
+      item({ name: '国産特撰黒毛和牛 すき焼き・しゃぶしゃぶ用', meta: '国産・100g', price: '863', sub: '本体799円',
+        badges: [b('time', '今日まで')] }),
+      item({ name: '白菜', meta: '長野県産他・1/4切', price: '95', sub: '本体88円',
+        badges: [b('until', '11/23まで')] })
+    ];
+    const storeC = [
+      item({ name: 'ブロッコリー', meta: '鳥取県産他・1個', price: '192', sub: '本体178円',
+        badges: [b('time', '今日まで'), b('limit', '1家族2点')] })
+    ];
+    const tabBase = "min-height:52px;border-radius:14px;font-family:inherit;font-size:14px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;";
+    const tabs = [
+      { id: 'today', label: '今日', sub: '11/22' },
+      { id: 'tomorrow', label: '明日', sub: '11/23' },
+      { id: 'week', label: '今週', sub: '11/22〜28' }
+    ].map((t) => ({
+      ...t,
+      style: tabBase + (this.state.tab === t.id
+        ? 'border:0;background:#3B332B;color:#FFFDF8;'
+        : 'border:1px solid #DDD2C1;background:#FFFDF8;color:#3B332B;'),
+      pick: () => this.setState({ tab: t.id })
+    }));
+    return { storeA, storeB, storeC, tabs };
+  }
+}
+</script>
+</body>
+</html>

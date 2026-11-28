@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>kaidoki 状態：チラシ更新待ち</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2F63A0}a:hover{color:#234B7A}
+</style>
+</helmet>
+<div style="width: 390px; height: 520px; box-sizing: border-box; overflow: hidden; background: #F6EFE2; color: #3B332B; font-family: 'Zen Maru Gothic', sans-serif; display: flex; flex-direction: column; gap: 14px; padding: 20px 14px 0">
+
+  <section style="background: #FFFDF8; border-radius: 20px; overflow: hidden; box-shadow: 0 1px 2px rgba(80,60,30,0.06), 0 6px 18px rgba(80,60,30,0.07)">
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 14px 16px; background: #E2EBF5">
+      <div style="display: flex; align-items: center; gap: 8px">
+        <span style="width: 10px; height: 10px; border-radius: 50%; background: #5B8BC7"></span>
+        <h2 style="margin: 0; font-size: 17px; font-weight: 700; color: #2F63A0">あおぞらコープ</h2>
+      </div>
+      <span style="display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; color: #2F63A0; background: #FFFDF8; border-radius: 999px; padding: 3px 10px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>更新待ち</span>
+    </div>
+    <div style="display: flex; align-items: center; gap: 16px; padding: 20px 18px">
+      <svg width="52" height="52" viewBox="0 0 52 52" fill="none" stroke="#B8A991" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><rect x="10" y="6" width="32" height="40" rx="3"/><path d="M17 16h18"/><path d="M17 23h18"/><path d="M17 30h10"/><path d="M36 38l4 4"/><circle cx="33" cy="35" r="4"/></svg>
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <p style="margin: 0; font-family: 'Klee One', cursive; font-weight: 600; font-size: 17px">新しいチラシを待っています</p>
+        <p style="margin: 0; font-size: 13px; color: #6E6357; line-height: 1.6">前回のチラシ（11/21〜24）は終了しました。届きしだい、ここに表示します。</p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-hidden="true" style="background: #FFFDF8; border-radius: 20px 20px 0 0; overflow: hidden; flex: 1; box-shadow: 0 1px 2px rgba(80,60,30,0.06), 0 6px 18px rgba(80,60,30,0.07)">
+    <div style="padding: 16px; display: flex; flex-direction: column; gap: 10px">
+      <div style="font-size: 11px; color: #6E6357">下に続く …</div>
+      <div style="display: flex; gap: 10px; align-items: center">
+        <div style="flex: 1; height: 14px; border-radius: 7px; background: #F1EADD"></div>
+        <div style="width: 56px; height: 20px; border-radius: 7px; background: #F1EADD"></div>
+      </div>
+      <div style="width: 60%; height: 10px; border-radius: 5px; background: #F1EADD"></div>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":520}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

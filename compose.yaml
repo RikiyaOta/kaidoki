@@ -1,0 +1,117 @@
+# kaidoki: すべて colima の kaidoki 専用 VM の中で動く。
+# 常駐: scheduler, egress-proxy。ジョブ: fetcher, claude, uploader（scheduler から compose run）
+# サイトのビルドとデプロイは GitHub Actions が行う（.github/workflows/deploy.yml）。
+#
+# 秘密情報:
+# - CLAUDE_CODE_OAUTH_TOKEN: ホストの up.sh がキーチェーンから環境変数に読み出し、secrets 経由で claude にだけ渡す。
+#   scheduler はジョブ起動時に同じ環境変数を再構成して compose run に渡すため、これを持つ。
+# - R2 の認証情報（local/r2.json。chmod 600）: uploader にだけ渡す。kaidoki-data のオブジェクトしか触れない。
+
+name: kaidoki
+
+x-common: &common
+  environment:
+    TZ: Asia/Tokyo
+  logging:
+    driver: local
+    options: { max-size: "5m", max-file: "3" }
+
+x-hardening: &hardening
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  tmpfs: [/tmp]
+
+# secrets を受け取るサービス用。compose は環境変数由来の secret を read_only の
+# コンテナに書き込めないため read_only だけ外す（非 root・cap なしなので書けるのは /tmp と HOME のみ）
+x-hardening-secrets: &hardening-secrets
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+
+services:
+  scheduler:
+    <<: *common
+    build: { context: ., dockerfile: docker/scheduler/Dockerfile }
+    image: kaidoki/scheduler
+    restart: unless-stopped
+    working_dir: ${KAIDOKI_ROOT:?}
+    environment:
+      TZ: Asia/Tokyo
+      KAIDOKI_ROOT: ${KAIDOKI_ROOT:?}
+      KAIDOKI_UID: ${KAIDOKI_UID:-501}
+      KAIDOKI_GID: ${KAIDOKI_GID:-20}
+      COMPOSE_PROJECT_NAME: kaidoki
+      DOCKER_HOST: unix:///var/run/docker.sock
+    volumes:
+      # compose run のパス解決のため、リポジトリをホストと同じ絶対パスでマウントする
+      - ${KAIDOKI_ROOT:?}:${KAIDOKI_ROOT:?}
+      - /var/run/docker.sock:/var/run/docker.sock
+    secrets: [claude_oauth_token]
+    network_mode: none
+
+  egress-proxy:
+    <<: *common
+    build: { context: docker/egress-proxy }
+    image: kaidoki/egress-proxy
+    restart: unless-stopped
+    networks: [internal, egress]
+
+  fetcher:
+    <<: [*common, *hardening]
+    build: { context: ., dockerfile: docker/app/Dockerfile }
+    image: kaidoki/app
+    profiles: [job]
+    user: "${KAIDOKI_UID:-501}:${KAIDOKI_GID:-20}"
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+      - ./preferences.md:/app/preferences.md:ro
+    networks: [egress]
+
+  claude:
+    <<: [*common, *hardening-secrets]
+    build: { context: docker/claude }
+    image: kaidoki/claude
+    profiles: [job]
+    user: "${KAIDOKI_UID:-501}:${KAIDOKI_GID:-20}"
+    environment:
+      TZ: Asia/Tokyo
+      HTTPS_PROXY: http://egress-proxy:3128
+      HTTP_PROXY: http://egress-proxy:3128
+      NO_PROXY: ""
+      CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1"
+      DISABLE_AUTOUPDATER: "1"
+      HOME: /home/kaidoki
+    tmpfs: [/tmp, "/home/kaidoki:uid=${KAIDOKI_UID:-501}"]
+    volumes:
+      # 入力（チラシ画像・ジョブごとのプロンプト）はすべて読み取り専用。
+      # 結果は stdout で返し、ファイルは書かせない（使えるツールは Read のみ）
+      - ./data/raw:/work/raw:ro
+      - ./data/claude-in:/work/in:ro
+    secrets: [claude_oauth_token]
+    networks: [internal]
+
+  # data/site/site-data.json を R2（kaidoki-data）に置く
+  uploader:
+    <<: [*common, *hardening]
+    image: kaidoki/app
+    profiles: [job]
+    user: "${KAIDOKI_UID:-501}:${KAIDOKI_GID:-20}"
+    command: ["node", "src/cli.ts", "upload"]
+    volumes:
+      - ./data/site:/app/data/site:ro
+      - ./logs:/app/logs
+    secrets: [r2_credentials]
+    networks: [egress]
+
+networks:
+  internal:
+    internal: true
+  egress: {}
+
+secrets:
+  claude_oauth_token:
+    environment: CLAUDE_CODE_OAUTH_TOKEN
+  # ファイル由来の secret はバインドマウントなので、read_only のコンテナでも渡せる
+  r2_credentials:
+    file: ./local/r2.json

@@ -1,0 +1,44 @@
+[tools]
+colima = "0.10.3"
+lima = "2.3.0"
+"aqua:docker/cli" = "29.10.0"
+"github:docker/compose" = "5.8.0"
+"github:docker/buildx" = "0.39.0"
+node = "26.13.1"
+terraform = "1.17.2"
+
+[env]
+# kaidoki 専用の colima プロファイルに固定する（他プロジェクトの context には触れない）
+KAIDOKI_PROFILE = "kaidoki"
+# docker / docker-compose をこのリポジトリで叩くと、必ず kaidoki VM に繋がる
+DOCKER_HOST = "unix://{{env.HOME}}/.colima/kaidoki/docker.sock"
+DOCKER_CONFIG = "{{config_root}}/.docker"
+COMPOSE_PROJECT_NAME = "kaidoki"
+
+[tasks.up]
+description = "kaidoki VM を起動し、キーチェーンの秘密情報で compose を立ち上げる"
+run = "bash scripts/up.sh"
+
+[tasks.down]
+description = "compose を停止する（VM は残す。--vm で VM も停止）"
+run = "bash scripts/down.sh"
+
+[tasks.status]
+description = "VM とコンテナの状態を表示する"
+run = "bash scripts/status.sh"
+
+[tasks."secrets:set"]
+description = "キーチェーンに秘密情報を登録する（対話入力）"
+run = "bash scripts/secrets-set.sh"
+
+[tasks.pipeline]
+description = "パイプラインを手動で1回実行する（scheduler と同じスクリプト）"
+run = "bash scripts/pipeline-now.sh"
+
+[tasks.install-autostart]
+description = "ログイン時に mise run up を実行する LaunchAgent を登録する"
+run = "bash scripts/install-autostart.sh"
+
+[tasks.uninstall-autostart]
+description = "LaunchAgent を解除する"
+run = "bash scripts/install-autostart.sh --uninstall"

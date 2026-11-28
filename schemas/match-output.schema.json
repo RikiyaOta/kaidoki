@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "kaidoki/match-output",
+  "title": "好み判定の結果（Claude の出力）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["recommendations", "headlines"],
+  "properties": {
+    "recommendations": {
+      "type": "array",
+      "description": "おすすめする商品だけ（score 3 以上）",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["item_id", "score", "reason"],
+        "properties": {
+          "item_id": { "type": "string" },
+          "score": { "type": "integer", "minimum": 1, "maximum": 5 },
+          "reason": { "type": "string", "description": "判定の根拠（画面には出さない。デバッグ用、短く）" }
+        }
+      }
+    },
+    "headlines": {
+      "type": "array",
+      "description": "日ごとの一行トピック",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["date", "text"],
+        "properties": {
+          "date": { "type": "string", "description": "YYYY-MM-DD" },
+          "text": { "type": "string", "description": "その日の買い物のポイントを40字程度で" }
+        }
+      }
+    }
+  }
+}

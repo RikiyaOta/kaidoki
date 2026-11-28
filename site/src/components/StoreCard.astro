@@ -1,0 +1,143 @@
+---
+import ItemRow from './ItemRow.astro';
+import { md, period, type SiteData, type SiteStoreDay } from '../lib/data.ts';
+
+interface Props {
+  data: SiteData;
+  day: SiteStoreDay;
+  date: string;
+  /** 前回データ表示中（取得失敗）なら、最後に成功した日時 */
+  staleSince: string | null;
+  /** 翌日のイベント（「明日」として先に知らせる） */
+  nextDay: SiteStoreDay | null;
+}
+const { data, day, date, staleSince, nextDay } = Astro.props;
+const store = data.stores[day.id];
+const items = day.recommendations.map((id) => data.items[id]);
+const events = day.events.map((id) => data.events[id]);
+const closedNotices = events.filter((e) => e.store_closed);
+const otherEvents = events.filter((e) => !e.store_closed);
+const notices = otherEvents.filter((e) => e.type === 'notice');
+const today = data.today;
+const next = nextDay ? addOne(date) : null;
+// その日のイベント＋翌日だけのイベント（翌日の会員デーなどを前日に知らせる）
+const deals = [
+  ...otherEvents.filter((e) => e.type !== 'notice').map((e) => ({ e, when: rel(date) })),
+  ...(nextDay?.events ?? [])
+    .filter((id) => !day.events.includes(id))
+    .map((id) => data.events[id])
+    .filter((e) => e.type !== 'notice' && !e.store_closed)
+    .map((e) => ({ e, when: rel(next!) })),
+];
+function addOne(d: string) {
+  const x = new Date(`${d}T00:00:00Z`);
+  x.setUTCDate(x.getUTCDate() + 1);
+  return x.toISOString().slice(0, 10);
+}
+function rel(d: string) {
+  return d === today ? '今日' : d === addOne(today) ? '明日' : md(d);
+}
+const staleLabel = staleSince ? `${md(staleSince.slice(0, 10))}時点` : null;
+---
+<section class:list={['card', 'store', `theme-${store.theme}`, { 'is-closed': day.status === 'closed' }]} aria-labelledby={`h-${day.id}-${date}`}>
+  <div class="store-head">
+    <div class="store-title">
+      <span class="dot" aria-hidden="true"></span>
+      <h2 id={`h-${day.id}-${date}`}>{store.short}</h2>
+    </div>
+    {day.status === 'closed' ? (
+      <span class="pill-closed">本日休業</span>
+    ) : day.status === 'waiting' ? (
+      <span class="pill-waiting">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>更新待ち
+      </span>
+    ) : staleLabel ? (
+      <span class="pill-stale">{staleLabel}</span>
+    ) : (
+      <span class="store-period">{period(day.flyer?.valid_from ?? null, day.flyer?.valid_to ?? null)}</span>
+    )}
+  </div>
+
+  {day.status === 'closed' && (
+    <div class="state">
+      <svg width="52" height="52" viewBox="0 0 52 52" fill="none" stroke="#B8A991" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 22v22h36V22" /><path d="M5 22l5-12h32l5 12z" /><path d="M19 44V32h14v12" /><path d="M17 8l9-4 9 4" /></svg>
+      <div>
+        <p class="hand state-title">今日はお休みです</p>
+        {closedNotices.map((e) => <p class="state-sub">{e.desc}</p>)}
+      </div>
+    </div>
+  )}
+
+  {day.status === 'waiting' && (
+    <div class="state">
+      <svg width="52" height="52" viewBox="0 0 52 52" fill="none" stroke="#B8A991" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="10" y="6" width="32" height="40" rx="3" /><path d="M17 16h18" /><path d="M17 23h18" /><path d="M17 30h10" /><path d="M36 38l4 4" /><circle cx="33" cy="35" r="4" /></svg>
+      <div>
+        <p class="hand state-title">新しいチラシを待っています</p>
+        <p class="state-sub">
+          {day.last_flyer ? `前回のチラシ（${md(day.last_flyer.valid_from ?? '')}〜${md(day.last_flyer.valid_to ?? '')}）は終了しました。` : ''}届きしだい、ここに表示します。
+        </p>
+      </div>
+    </div>
+  )}
+
+  {day.status === 'empty' && (
+    <div class="state state-center">
+      <svg width="56" height="44" viewBox="0 0 56 44" fill="none" stroke="#B8A991" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16h44l-5 22H11z" /><path d="M18 16l6-11" /><path d="M38 16l-6-11" /><path d="M20 24v8" /><path d="M28 24v8" /><path d="M36 24v8" /></svg>
+      <p class="hand state-title">{date === today ? '今日' : 'この日'}のおすすめはありません</p>
+      <p class="state-sub">わが家向けのお買い得は見つかりませんでした</p>
+    </div>
+  )}
+
+  {day.status === 'ok' && <div class="items">{items.map((item) => <ItemRow item={item} viewDate={date} today={today} />)}</div>}
+
+  {(deals.length > 0 || notices.length > 0) && (
+    <div class="events">
+      {deals.map(({ e, when }) => (
+        <div class="event">
+          <span class="event-when">{when}</span>
+          <span>{e.desc}</span>
+        </div>
+      ))}
+      {notices.map((e) => (
+        <div class="notice">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v5" /><path d="M12 7.5v.5" /></svg>
+          <span>{e.desc}</span>
+        </div>
+      ))}
+    </div>
+  )}
+
+  {day.status !== 'closed' && day.total_items > 0 && (
+    <a class="btn-more" href={`stores/${day.id}/`}>
+      お買い得をすべて見る（{day.total_items}件）
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+    </a>
+  )}
+  {day.status === 'closed' && <div class="pad-bottom"></div>}
+</section>
+
+<style>
+  .store-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 14px 16px; background: var(--theme-soft); }
+  .store-title { display: flex; align-items: center; gap: 8px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--theme-dot); }
+  h2 { margin: 0; font-size: 17px; font-weight: 700; color: var(--theme); }
+  .store-period { font-size: 12px; color: var(--theme-sub); }
+  .pill-closed { font-size: 12px; font-weight: 700; color: var(--ink); border: 1.5px solid var(--ink); border-radius: 999px; padding: 3px 10px; }
+  .pill-waiting { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; color: var(--theme); background: var(--card); border-radius: 999px; padding: 3px 10px; }
+  .pill-stale { font-size: 11px; font-weight: 700; color: var(--warn-ink); background: var(--warn-bg); border-radius: 999px; padding: 3px 9px; }
+  .is-closed { background: var(--card-muted); box-shadow: none; border: 1px solid var(--line-dash); }
+  .is-closed .store-head { background: #efe8dc; }
+  .state { display: flex; align-items: center; gap: 16px; padding: 20px 18px; }
+  .state svg { flex-shrink: 0; }
+  .state-center { flex-direction: column; gap: 6px; padding: 22px 20px 20px; text-align: center; }
+  .state-title { margin: 0; font-size: 17px; }
+  .state-sub { margin: 4px 0 0; font-size: 13px; color: var(--ink-sub); line-height: 1.6; }
+  .state-center .state-sub { font-size: 12px; margin: 0; }
+  .events { display: flex; flex-direction: column; gap: 8px; padding: 12px 16px 4px; border-top: 1px dashed var(--line-dash); }
+  .event { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+  .event-when { font-size: 11px; font-weight: 700; color: var(--theme); background: var(--theme-soft); border-radius: 6px; padding: 3px 7px; white-space: nowrap; }
+  .notice { display: flex; align-items: flex-start; gap: 8px; font-size: 12px; color: var(--ink-sub); }
+  .notice svg { flex-shrink: 0; margin-top: 1px; }
+  .is-closed .events { padding-bottom: 16px; }
+  .pad-bottom { height: 4px; }
+</style>

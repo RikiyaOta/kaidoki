@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>kaidoki 全件一覧（みどり市場）</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#3A7046}a:hover{color:#2B5534}
+</style>
+</helmet>
+<div style="width: 390px; height: 1240px; box-sizing: border-box; background: #F6EFE2; color: #3B332B; font-family: 'Zen Maru Gothic', sans-serif; display: flex; flex-direction: column">
+
+  <header style="display: flex; flex-direction: column; gap: 12px; padding: 14px 14px 10px; background: #E6EFE3; border-radius: 0 0 22px 22px">
+    <div style="display: flex; align-items: center; gap: 4px">
+      <a href="Main.dc.html" aria-label="トップに戻る" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 12px; color: #3A7046; text-decoration: none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>
+      <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+        <h1 style="margin: 0; font-size: 19px; font-weight: 700; color: #3A7046">みどり市場 本店</h1>
+        <span style="font-size: 12px; color: #4F5A4C">チラシ 11/21（土）〜23（月・祝）・お買い得 58件</span>
+      </div>
+    </div>
+    <label style="display: flex; align-items: center; gap: 8px; height: 46px; padding: 0 14px; background: #FFFDF8; border: 1px solid #D5DFD1; border-radius: 14px; color: #6E6357">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">商品名で検索</span>
+      <input type="search" value="{{ q }}" onChange="{{ onSearch }}" placeholder="商品名でさがす（例：大根）" style="flex: 1; min-width: 0; border: 0; outline: none; background: transparent; font-family: inherit; font-size: 15px; color: #3B332B">
+    </label>
+  </header>
+
+  <div role="group" aria-label="カテゴリ" style="display: flex; gap: 8px; padding: 12px 14px 6px; overflow-x: auto">
+    <sc-for list="{{ cats }}" as="c" hint-placeholder-count="8">
+      <button type="button" onClick="{{ c.pick }}" style="{{ c.style }}">{{ c.label }}</button>
+    </sc-for>
+  </div>
+
+  <main style="display: flex; flex-direction: column; gap: 14px; padding: 8px 14px 20px">
+    <sc-for list="{{ groups }}" as="g" hint-placeholder-count="4">
+      <section style="display: flex; flex-direction: column; gap: 6px">
+        <div style="display: flex; align-items: baseline; gap: 6px; padding: 0 6px">
+          <h2 style="margin: 0; font-family: 'Klee One', cursive; font-weight: 600; font-size: 16px; color: #3B332B">{{ g.cat }}</h2>
+          <span style="font-size: 12px; color: #6E6357">{{ g.count }}</span>
+        </div>
+        <div style="background: #FFFDF8; border-radius: 18px; overflow: hidden; box-shadow: 0 1px 2px rgba(80,60,30,0.06), 0 6px 16px rgba(80,60,30,0.06)">
+          <sc-for list="{{ g.items }}" as="item" hint-placeholder-count="2">
+            <a href="Detail.dc.html" style="{{ item.rowStyle }}">
+              <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+                <div style="font-size: 16px; font-weight: 700; line-height: 1.35">{{ item.name }}</div>
+                <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 5px 6px">
+                  <span style="font-size: 12px; color: #6E6357">{{ item.meta }}</span>
+                  <sc-for list="{{ item.badges }}" as="b" hint-placeholder-count="1"><span style="{{ b.style }}">{{ b.label }}</span></sc-for>
+                </div>
+              </div>
+              <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px; flex-shrink: 0; padding-top: 1px">
+                <div style="display: flex; align-items: baseline; gap: 1px; color: #2E2721"><span style="font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums">{{ item.price }}</span><span style="font-size: 12px; font-weight: 500">{{ item.unit }}</span></div>
+                <span style="font-size: 11px; color: #6E6357">{{ item.sub }}</span>
+              </div>
+            </a>
+          </sc-for>
+        </div>
+      </section>
+    </sc-for>
+
+    <sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 40px 20px; background: #FFFDF8; border-radius: 18px; text-align: center">
+        <span style="font-family: 'Klee One', cursive; font-weight: 600; font-size: 17px">見つかりませんでした</span>
+        <span style="font-size: 13px; color: #6E6357">カテゴリや検索ことばを変えてみてください</span>
+      </div>
+    </sc-if>
+
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 10px; padding-top: 8px">
+      <a href="https://example.com/flyers/" style="display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid #C9D8C4; background: #FFFDF8; font-size: 14px; font-weight: 700; text-decoration: none">元のチラシを見る<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
+      <span style="font-size: 11px; color: #6E6357">生鮮品は国産のみ表示しています</span>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1240}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { cat: 'すべて', q: '' };
+  }
+  renderVals() {
+    const base = 'font-size:11px;line-height:1;padding:4px 7px;border-radius:999px;white-space:nowrap;font-weight:500;';
+    const S = {
+      time: base + 'background:#F7E4DC;color:#9C3D2E;',
+      limit: base + 'padding:3px 6px;border:1px solid #D9CFC0;color:#5E554B;',
+      tag: base + 'background:#F3EAD3;color:#7A5A1E;',
+      hot: "font-family:'Klee One',cursive;font-size:12px;font-weight:600;line-height:1.2;color:#9C3D2E;border:1.5px solid #C46A57;border-radius:50% 45% 55% 48% / 60% 50% 55% 45%;padding:1px 9px 2px;transform:rotate(-3deg);display:inline-block;white-space:nowrap;"
+    };
+    const b = (kind, label) => ({ label, style: S[kind] });
+    const ph = (cat) => ({ cat, name: '[商品名]', meta: '[産地]・[内容量]', price: '[価格]', unit: '', sub: '[本体価格]', badges: [], placeholder: true });
+    const all = [
+      { cat: '野菜', name: '大根', meta: '石川・千葉産・1本', price: '215', unit: '円', sub: '本体199円',
+        badges: [b('hot', '超目玉'), b('time', '今日まで'), b('time', '17時まで'), b('limit', 'お一人様2本')] },
+      ph('野菜'),
+      { cat: '果物', name: 'みかん', meta: '和歌山産・1袋', price: '410', unit: '円', sub: '本体380円',
+        badges: [b('time', '今日まで')] },
+      ph('肉'), ph('肉'), ph('魚'), ph('日配'), ph('惣菜'),
+      { cat: 'パン', name: 'パン 各メーカー', meta: '', price: '3割引', unit: '', sub: '定価より',
+        badges: [b('tag', 'パンの日'), b('time', '今日まで')] }
+    ];
+    const catNames = ['すべて', '野菜', '果物', '肉', '魚', '日配', '惣菜', 'パン', '飲料', '酒', '日用品'];
+    const chipBase = 'flex-shrink:0;min-height:44px;padding:0 16px;border-radius:999px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;';
+    const cats = catNames.map((label) => ({
+      label,
+      style: chipBase + (this.state.cat === label
+        ? 'border:0;background:#3A7046;color:#FFFDF8;'
+        : 'border:1px solid #DDD2C1;background:#FFFDF8;color:#3B332B;'),
+      pick: () => this.setState({ cat: label })
+    }));
+    const q = this.state.q.trim();
+    const filtered = all.filter((it) =>
+      (this.state.cat === 'すべて' || it.cat === this.state.cat) &&
+      (!q || it.name.includes(q)));
+    const groups = catNames.slice(1).map((cat) => {
+      const items = filtered.filter((it) => it.cat === cat).map((it, i) => ({
+        ...it,
+        rowStyle: 'display:flex;align-items:flex-start;gap:12px;padding:12px 16px;text-decoration:none;color:' +
+          (it.placeholder ? '#6E6357;' : '#3B332B;') + (i > 0 ? 'border-top:1px dashed #E6DCCB;' : '')
+      }));
+      return { cat, items, count: items.length + '件' };
+    }).filter((g) => g.items.length > 0);
+    return {
+      cats, groups, q: this.state.q, empty: groups.length === 0,
+      onSearch: (e) => this.setState({ q: e.target.value })
+    };
+  }
+}
+</script>
+</body>
+</html>

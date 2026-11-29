@@ -1,0 +1,9 @@
+.git
+node_modules
+data
+logs
+site/node_modules
+site/dist
+site/.astro
+docs/design
+local/*.json

@@ -1,0 +1,30 @@
+{
+  "name": "kaidoki",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "cli": "node src/cli.ts",
+    "test": "node --test 'src/**/*.test.ts' 'examples/**/*.test.ts'",
+    "site:dev": "astro dev --root site",
+    "site:build": "astro build --root site",
+    "check": "tsc -p tsconfig.json",
+    "test:local": "node --test 'local/**/*.test.ts'",
+    "upload": "node src/cli.ts upload"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "3.1178.0",
+    "ajv": "8.20.0",
+    "ajv-formats": "3.0.1",
+    "astro": "7.4.13",
+    "cheerio": "1.2.0",
+    "sharp": "0.35.5",
+    "wrangler": "4.168.0"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.10",
+    "typescript": "7.0.2"
+  }
+}

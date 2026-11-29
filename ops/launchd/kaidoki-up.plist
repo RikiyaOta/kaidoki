@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  ログイン時に `mise run up` を1回だけ実行する（kaidoki VM と常駐コンテナの起動）。
+  定期実行などのロジックは持たない（VM 内の scheduler が担当）。
+  __ROOT__ / __HOME__ は scripts/install-autostart.sh が置き換える。
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.kaidoki.up</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/zsh</string>
+    <string>-lc</string>
+    <string>cd "__ROOT__" &amp;&amp; mise run up</string>
+  </array>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <false/>
+  <key>StandardOutPath</key>
+  <string>__ROOT__/logs/launchd.log</string>
+  <key>StandardErrorPath</key>
+  <string>__ROOT__/logs/launchd.log</string>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>HOME</key>
+    <string>__HOME__</string>
+  </dict>
+</dict>
+</plist>

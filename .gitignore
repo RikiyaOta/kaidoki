@@ -1,0 +1,22 @@
+node_modules/
+# リポジトリ直下だけ（src/data/ はコードなので無視しない）
+/data/
+/logs/
+# 店のアダプタと R2 の認証情報（公開しない。docs/stores.md）
+/local/
+site/dist/
+site/.astro/
+.wrangler/
+.DS_Store
+.env
+.env.*
+.docker/
+# Terraform（state は R2 にある。ローカルには置かない）
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan
+infra/terraform/backend.hcl
+infra/terraform/plan.txt
+infra/terraform/comment.md

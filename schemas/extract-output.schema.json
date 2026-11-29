@@ -1,0 +1,258 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "kaidoki/extract-output",
+  "title": "チラシ1枚分の抽出結果（Claude の出力）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "flyer",
+    "items",
+    "events"
+  ],
+  "properties": {
+    "flyer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "valid_from",
+        "valid_to",
+        "store_scope_note"
+      ],
+      "properties": {
+        "valid_from": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "チラシの開始日 YYYY-MM-DD。通年のポスター等は null"
+        },
+        "valid_to": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "チラシの終了日 YYYY-MM-DD"
+        },
+        "store_scope_note": {
+          "type": "string",
+          "description": "対象店舗や除外店舗についての記載（なければ空文字）"
+        }
+      }
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "brand",
+          "origin",
+          "is_domestic",
+          "spec",
+          "size",
+          "price",
+          "price_tax_incl",
+          "price_text",
+          "valid_dates",
+          "time_window",
+          "limit",
+          "conditions",
+          "discount_type",
+          "tags",
+          "category",
+          "excluded_stores",
+          "side"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "brand": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "origin": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "産地の表記そのまま（例: 石川・千葉産、長野県産他、アメリカ産）"
+          },
+          "is_domestic": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "国産なら true、外国産なら false、表記なし・判断不能なら null。「○○県産他」は true"
+          },
+          "spec": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "養殖・解凍・生食用など"
+          },
+          "size": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "内容量・単位（1本、100g当り、1/4切 など）"
+          },
+          "price": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "本体価格（税抜）円"
+          },
+          "price_tax_incl": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "税込価格 円（チラシに書かれた値。書かれていなければ null）"
+          },
+          "price_text": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "数値で表せない値引き（3割引、半額、2点で500円 など）"
+          },
+          "valid_dates": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "この価格が有効な日（YYYY-MM-DD）。チラシ全期間なら全日"
+          },
+          "time_window": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "時間限定（開店〜17:00 など）"
+          },
+          "limit": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "数量制限（お一人様2本限り など）"
+          },
+          "conditions": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "会員限定・クーポン・○円以上お買上げ など"
+          },
+          "discount_type": {
+            "type": "string",
+            "enum": [
+              "price",
+              "percent_off",
+              "points",
+              "bundle",
+              "other"
+            ]
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "超目玉・日替わり・パンの日 など、チラシ上の強調"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "野菜",
+              "果物",
+              "肉",
+              "魚",
+              "日配",
+              "惣菜",
+              "パン",
+              "加工食品",
+              "飲料",
+              "酒",
+              "日用品",
+              "その他"
+            ]
+          },
+          "excluded_stores": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "「○○店は除く」の店名"
+          },
+          "side": {
+            "type": "string",
+            "description": "載っていた面（表面・裏面 など）"
+          }
+        }
+      }
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "dates",
+          "desc",
+          "conditions",
+          "recurrence",
+          "store_closed"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "store_discount",
+              "points",
+              "category_sale",
+              "notice",
+              "reservation"
+            ]
+          },
+          "dates": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "対象日 YYYY-MM-DD。期間なら全日、通年・曜日指定なら空配列"
+          },
+          "desc": {
+            "type": "string",
+            "description": "短い説明（例: ○○カード会員 ポイント3倍デー）"
+          },
+          "conditions": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "recurrence": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "繰り返し（例: 毎週水曜、毎月15日、毎月5・15・25日）。単発なら null"
+          },
+          "store_closed": {
+            "type": "boolean",
+            "description": "対象店舗（このチラシの店）自体がその日休業になるお知らせなら true。他店舗の休業告知は false"
+          }
+        }
+      }
+    }
+  }
+}

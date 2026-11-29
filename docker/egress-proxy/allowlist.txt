@@ -1,0 +1,2 @@
+# claude コンテナが到達してよいホスト（これ以外は拒否）
+api.anthropic.com

@@ -49,7 +49,7 @@ export async function discover(today: string): Promise<FlyerSource[]> {
 ```sh
 node src/cli.ts discover            # 全店のチラシを表示（保存しない）
 node src/cli.ts discover <店の ID>  # 1店だけ
-npm run test:local                  # local/ のテスト
+pnpm test:local                      # local/ のテスト
 ```
 
 ## コミットの前に

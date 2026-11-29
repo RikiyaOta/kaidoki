@@ -16,7 +16,7 @@
 
 ```sh
 mise install                  # colima / docker CLI / compose / node を入れる
-npm ci
+pnpm install
 # local/stores/ に店のアダプタを置く（docs/stores.md）
 # local/r2.json に R2 の認証情報を置く（docs/operations.md）
 mise run secrets:set          # Claude のトークンをキーチェーンに登録

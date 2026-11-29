@@ -5,7 +5,14 @@ lima = "2.3.0"
 "github:docker/compose" = "5.8.0"
 "github:docker/buildx" = "0.39.0"
 node = "26.13.1"
+# pnpm のバージョンは docker/app/Dockerfile の PNPM_VERSION と揃える
+pnpm = "12.23.0"
 terraform = "1.17.2"
+
+[settings]
+# 公開から3日たっていないバージョンは選ばない（mise up --bump などで上げるとき）。
+# npm パッケージは pnpm-workspace.yaml の minimumReleaseAge で同じ制限をかけている
+minimum_release_age = "3d"
 
 [env]
 # kaidoki 専用の colima プロファイルに固定する（他プロジェクトの context には触れない）

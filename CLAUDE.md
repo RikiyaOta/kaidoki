@@ -28,7 +28,9 @@
 ## コード
 - Node 26 で TypeScript をそのまま実行する（型を消すだけ。enum・namespace・パラメータプロパティは使わない）。
   import は `.ts` 拡張子付き。
-- 確認: `npm test`（node --test）と `npm run check`（tsc）。店のアダプタのテストは `npm run test:local`（`local/` がある Mac mini だけ）。
+- 確認: `pnpm test`（node --test）と `pnpm check`（tsc）。店のアダプタのテストは `pnpm test:local`（`local/` がある Mac mini だけ）。
+- 依存は pnpm で管理する（npm は使わない）。公開から3日たっていないバージョンは入れない（`pnpm-workspace.yaml` の `minimumReleaseAge`、`mise.toml` の `minimum_release_age`）。
+  インストール時のスクリプトは `allowBuilds` に書いたものだけ動く。
 - `.github/` の変更は AI 用の GitHub App では push できない。コミットまでにして、push は本人に頼む。
 - サイト: `site/`（Astro）。データは `data/site/site-data.json` だけを読む。UI の見た目は `docs/design/*.dc.html`（Claude Design のカンプ）が正。
 - 国産ルールは `src/validate/validate.ts` の `passesDomesticRule`。LLM の判定に任せず、必ずコードで通す。

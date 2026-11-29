@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import { dataPath, log } from '../lib/util.ts';
-import { signRequest } from './sigv4.ts';
+import { PutObjectCommand, S3Client, S3ServiceException } from '@aws-sdk/client-s3';
 
 /**
  * data/site/site-data.json を R2 のバケット（既定 kaidoki-data）に置く。
@@ -41,20 +41,27 @@ export async function upload(): Promise<number> {
   }
   const body = fs.readFileSync(file);
   const bucket = creds.bucket ?? 'kaidoki-data';
-  const url = new URL(`https://${creds.account_id}.r2.cloudflarestorage.com/${bucket}/${SITE_DATA_KEY}`);
-  const headers = signRequest({
-    method: 'PUT',
-    url,
-    body,
-    headers: { 'content-type': 'application/json' },
+  const client = new S3Client({
+    region: 'auto',
+    endpoint: `https://${creds.account_id}.r2.cloudflarestorage.com`,
     credentials: { accessKeyId: creds.access_key_id, secretAccessKey: creds.secret_access_key },
+    // R2 は SDK 既定のチェックサム（CRC32 など）の一部に対応していないので、必要なときだけ付ける
+    requestChecksumCalculation: 'WHEN_REQUIRED',
+    responseChecksumValidation: 'WHEN_REQUIRED',
   });
-  delete headers.host; // fetch が付ける
-  const res = await fetch(url, { method: 'PUT', headers, body });
-  if (!res.ok) {
-    // 応答の本文は R2 のエラーコードだけなので、そのままログに出してよい
-    log(`upload: 失敗 HTTP ${res.status} ${(await res.text()).slice(0, 300)}`);
-    return 1;
+  try {
+    await client.send(
+      new PutObjectCommand({ Bucket: bucket, Key: SITE_DATA_KEY, Body: body, ContentType: 'application/json' }),
+    );
+  } catch (e) {
+    // R2 のエラーはコードと HTTP ステータスだけをログに出す（認証情報は含まれない）
+    if (e instanceof S3ServiceException) {
+      log(`upload: 失敗 HTTP ${e.$metadata.httpStatusCode ?? '?'} ${e.name}`);
+      return 1;
+    }
+    throw e;
+  } finally {
+    client.destroy();
   }
   log(`upload: ${bucket}/${SITE_DATA_KEY} を更新（${body.length} バイト）`);
   return 0;

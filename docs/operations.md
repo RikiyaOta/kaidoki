@@ -26,8 +26,8 @@ GitHub Actions（deploy.yml）… Astro でビルド → wrangler deploy → htt
 
 ## Mac mini の準備（初回）
 
-1. このリポジトリを clone して `mise install`、`npm ci`
-2. 店のアダプタを `local/stores/` に置く（[stores.md](stores.md)）。置いたら `npm run test:local` と
+1. このリポジトリを clone して `mise install`、`pnpm install`
+2. 店のアダプタを `local/stores/` に置く（[stores.md](stores.md)）。置いたら `pnpm test:local` と
    `node src/cli.ts discover` で、チラシが見つかることを確かめる
 3. R2 キーを作って `local/r2.json` に置く（下の「R2 キー」）
 4. `mise run secrets:set`（Claude のトークン。`claude setup-token` で発行）
@@ -105,6 +105,6 @@ Mac mini から `kaidoki-data` に `site-data.json` を置くためのキー。�
 
 ```sh
 KAIDOKI_DATA=/tmp/kaidoki-sample node src/dev/make-sample.ts [--stale] [--closed]
-KAIDOKI_DATA=/tmp/kaidoki-sample npx astro dev --root site
+KAIDOKI_DATA=/tmp/kaidoki-sample pnpm exec astro dev --root site
 # http://localhost:4321/?date=2026-11-22 で表示日を指定できる
 ```

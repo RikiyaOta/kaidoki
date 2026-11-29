@@ -18,7 +18,8 @@ on:
       - src/site/**
       - wrangler.jsonc
       - package.json
-      - package-lock.json
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
       - .github/workflows/deploy.yml
   workflow_dispatch:
 
@@ -47,19 +48,19 @@ jobs:
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
         with:
           cache: false
-          install_args: node
+          install_args: node pnpm
 
       - name: 依存を入れる
-        run: npm ci --no-audit --no-fund
+        run: pnpm install --frozen-lockfile
 
       - name: R2 からサイト用データを取る
         run: |
           mkdir -p data/site
-          npx wrangler r2 object get kaidoki-data/site-data.json --remote --file data/site/site-data.json > /dev/null
+          pnpm exec wrangler r2 object get kaidoki-data/site-data.json --remote --file data/site/site-data.json > /dev/null
           echo "site-data.json: $(wc -c < data/site/site-data.json) バイト"
 
       - name: ビルド
-        run: npm run --silent site:build
+        run: pnpm run --silent site:build
 
       - name: デプロイ
-        run: npx wrangler deploy
+        run: pnpm exec wrangler deploy

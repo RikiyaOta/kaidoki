@@ -2,9 +2,6 @@
   "name": "kaidoki",
   "private": true,
   "type": "module",
-  "engines": {
-    "node": ">=26"
-  },
   "scripts": {
     "cli": "node src/cli.ts",
     "test": "node --test 'src/**/*.test.ts' 'examples/**/*.test.ts'",
@@ -12,7 +9,9 @@
     "site:build": "astro build --root site",
     "check": "tsc -p tsconfig.json",
     "test:local": "node --test 'local/**/*.test.ts'",
-    "upload": "node src/cli.ts upload"
+    "upload": "node src/cli.ts upload",
+    "fmt": "oxfmt",
+    "fmt:check": "oxfmt --check"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "3.1178.0",
@@ -25,6 +24,10 @@
   },
   "devDependencies": {
     "@types/node": "26.6.10",
+    "oxfmt": "0.80.0",
     "typescript": "7.0.2"
+  },
+  "engines": {
+    "node": ">=26"
   }
 }

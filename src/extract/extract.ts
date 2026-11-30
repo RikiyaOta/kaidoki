@@ -77,7 +77,9 @@ export function prepareExtract(): string[] {
       const prompt = renderTemplate(tpl, {
         store_name: storeInfo(store).name,
         title: meta.title,
-        period_hint: meta.period_hint ? `${meta.period_hint.from} 〜 ${meta.period_hint.to}` : '不明（通年の掲示物の可能性）',
+        period_hint: meta.period_hint
+          ? `${meta.period_hint.from} 〜 ${meta.period_hint.to}`
+          : '不明（通年の掲示物の可能性）',
         today: jstDate(),
         images,
       });
@@ -95,9 +97,12 @@ export function prepareExtract(): string[] {
 /** claude の --output-format json の出力から構造化結果を取り出す */
 export function parseClaudeOutput(raw: string): unknown {
   const out = JSON.parse(raw) as { is_error?: boolean; result?: string; structured_output?: unknown; subtype?: string };
-  if (out.is_error) throw new Error(`claude がエラーを返しました: ${out.subtype ?? ''} ${String(out.result ?? '').slice(0, 300)}`);
+  if (out.is_error)
+    throw new Error(`claude がエラーを返しました: ${out.subtype ?? ''} ${String(out.result ?? '').slice(0, 300)}`);
   if (out.structured_output !== undefined) return out.structured_output;
-  const text = String(out.result ?? '').trim().replace(/^```(?:json)?\s*|\s*```$/g, '');
+  const text = String(out.result ?? '')
+    .trim()
+    .replace(/^```(?:json)?\s*|\s*```$/g, '');
   return JSON.parse(text);
 }
 
@@ -128,7 +133,8 @@ export function ingestExtract(job: string): ExtractedFlyer {
       continue;
     }
     // 日付指定がなければチラシ全期間
-    const valid_dates = it.valid_dates.length || !period.from || !period.to ? it.valid_dates : expand(period.from, period.to);
+    const valid_dates =
+      it.valid_dates.length || !period.from || !period.to ? it.valid_dates : expand(period.from, period.to);
     items.push({
       ...it,
       valid_dates,
@@ -169,6 +175,7 @@ export function ingestExtract(job: string): ExtractedFlyer {
 
 function expand(from: string, to: string): string[] {
   const out: string[] = [];
-  for (let d = from; d <= to && out.length < 62; d = new Date(Date.parse(d) + 86400000).toISOString().slice(0, 10)) out.push(d);
+  for (let d = from; d <= to && out.length < 62; d = new Date(Date.parse(d) + 86400000).toISOString().slice(0, 10))
+    out.push(d);
   return out;
 }

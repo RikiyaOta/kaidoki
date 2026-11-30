@@ -1,13 +1,30 @@
 ---
 // 商品の詳細（ボトムシート）。どの一覧の商品をタップしても、この1つの dialog に中身を入れて開く。
 ---
+
 <dialog id="detail" class="sheet" aria-labelledby="detail-name">
   <div class="sheet-inner" data-theme-host>
     <div class="grip" aria-hidden="true"></div>
     <div class="sheet-top">
-      <span class="store-pill"><span class="dot"></span><span data-f="store"></span></span>
+      <span class="store-pill">
+        <span class="dot"></span>
+        <span data-f="store"></span>
+      </span>
       <button type="button" class="close" aria-label="閉じる" data-close>
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12" /><path d="M18 6L6 18" /></svg>
+        <svg
+          width="22"
+          height="22"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M6 6l12 12" />
+          <path d="M18 6L6 18" />
+        </svg>
       </button>
     </div>
     <div class="title-row">
@@ -16,25 +33,55 @@
     </div>
     <div class="meta" data-f="meta"></div>
     <div class="price-box">
-      <div class="price-main"><b data-f="price-main"></b><span class="unit" data-f="price-unit"></span><span class="tax" data-f="price-tax">税込</span></div>
+      <div class="price-main">
+        <b data-f="price-main"></b>
+        <span class="unit" data-f="price-unit"></span>
+        <span class="tax" data-f="price-tax">
+          税込
+        </span>
+      </div>
       <span class="price-sub" data-f="price-sub"></span>
     </div>
     <div class="badges" data-f="badges"></div>
     <dl data-f="rows"></dl>
     <a class="flyer-link" data-f="flyer" href="#" target="_blank" rel="noopener noreferrer">
       元のチラシを見る
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6" /><path d="M20 4l-9 9" /><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></svg>
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M14 4h6v6" />
+        <path d="M20 4l-9 9" />
+        <path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
+      </svg>
     </a>
   </div>
 </dialog>
 
 <script>
   type Detail = {
-    id: string; store: string; name: string; meta: string; spec: string | null;
+    id: string;
+    store: string;
+    name: string;
+    meta: string;
+    spec: string | null;
     price: { main: string; unit: string; sub: string | null };
-    badges: { kind: string; label: string }[]; hot: string | null; dates: string;
-    time_window: string | null; limit: string | null; conditions: string | null;
-    category: string; flyer_period: string; flyer_url: string;
+    badges: { kind: string; label: string }[];
+    hot: string | null;
+    dates: string;
+    time_window: string | null;
+    limit: string | null;
+    conditions: string | null;
+    category: string;
+    flyer_period: string;
+    flyer_url: string;
   };
   const payload = JSON.parse(document.getElementById('kaidoki-details')?.textContent ?? '{}') as {
     items: Record<string, Detail>;
@@ -58,7 +105,9 @@
     f('price-tax').hidden = !(d.price.sub && d.price.sub.startsWith('本体'));
     f('price-sub').textContent = d.price.sub?.replace(/^本体/, '本体 ') ?? '';
     f('badges').replaceChildren(
-      ...d.badges.map((b) => Object.assign(document.createElement('span'), { className: `badge badge-${b.kind}`, textContent: b.label })),
+      ...d.badges.map((b) =>
+        Object.assign(document.createElement('span'), { className: `badge badge-${b.kind}`, textContent: b.label }),
+      ),
     );
     const rows: [string, string | null][] = [
       ['販売日', d.dates],
@@ -70,10 +119,12 @@
       ['チラシ期間', d.flyer_period],
     ];
     f('rows').replaceChildren(
-      ...rows.filter(([, v]) => v).flatMap(([k, v]) => [
-        Object.assign(document.createElement('dt'), { textContent: k }),
-        Object.assign(document.createElement('dd'), { textContent: v }),
-      ]),
+      ...rows
+        .filter(([, v]) => v)
+        .flatMap(([k, v]) => [
+          Object.assign(document.createElement('dt'), { textContent: k }),
+          Object.assign(document.createElement('dd'), { textContent: v }),
+        ]),
     );
     (f('flyer') as HTMLAnchorElement).href = d.flyer_url;
     dlg.showModal();
@@ -91,35 +142,185 @@
 
 <style>
   .sheet {
-    margin: auto auto 0; padding: 0; border: 0; width: 100%; max-width: 560px; max-height: 88dvh;
-    border-radius: 26px 26px 0 0; background: var(--card); color: var(--ink);
+    margin: auto auto 0;
+    padding: 0;
+    border: 0;
+    width: 100%;
+    max-width: 560px;
+    max-height: 88dvh;
+    border-radius: 26px 26px 0 0;
+    background: var(--card);
+    color: var(--ink);
     box-shadow: 0 -8px 30px rgba(46, 39, 33, 0.18);
   }
-  .sheet::backdrop { background: rgba(46, 39, 33, 0.45); }
-  .sheet[open] { animation: up 0.22s ease-out; }
-  @keyframes up { from { transform: translateY(40px); opacity: 0.6; } to { transform: none; opacity: 1; } }
-  @media (prefers-reduced-motion: reduce) { .sheet[open] { animation: none; } }
-  .sheet-inner { display: flex; flex-direction: column; padding: 10px 20px calc(26px + env(safe-area-inset-bottom)); }
-  .grip { align-self: center; width: 40px; height: 5px; border-radius: 3px; background: var(--chip-border); }
-  .sheet-top { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; }
-  .store-pill { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 999px; background: var(--theme-soft); color: var(--theme); font-size: 12px; font-weight: 700; }
-  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--theme-dot); }
-  .close { width: 44px; height: 44px; margin-right: -10px; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 12px; background: none; color: var(--ink-sub); cursor: pointer; }
-  .title-row { display: flex; align-items: center; gap: 12px; margin-top: 6px; }
-  h2 { margin: 0; font-size: 26px; font-weight: 700; line-height: 1.3; }
-  .hot { font-size: 15px; padding: 2px 11px 3px; flex-shrink: 0; }
-  .meta { font-size: 14px; color: var(--ink-sub); margin-top: 4px; }
-  .price-box { display: flex; align-items: flex-end; justify-content: space-between; margin-top: 18px; padding: 16px 18px; background: var(--bg); border-radius: 18px; }
-  .price-main { display: flex; align-items: baseline; gap: 4px; }
-  .price-main b { font-size: 44px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; color: var(--ink-strong); }
-  .unit { font-size: 17px; font-weight: 700; }
-  .tax { font-size: 12px; color: var(--ink-sub); margin-left: 4px; }
-  .price-sub { font-size: 13px; color: var(--ink-sub); }
-  .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
-  .badges :global(.badge) { font-size: 12px; padding: 6px 9px; }
-  dl { margin: 18px 0 0; display: grid; grid-template-columns: 96px minmax(0, 1fr); font-size: 14px; }
-  dl :global(dt) { padding: 11px 0; color: var(--ink-sub); border-top: 1px dashed var(--line-dash); }
-  dl :global(dd) { margin: 0; padding: 11px 0; border-top: 1px dashed var(--line-dash); }
-  dl :global(dt:nth-last-child(2)), dl :global(dd:last-child) { border-bottom: 1px dashed var(--line-dash); }
-  .flyer-link { margin-top: 22px; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; border-radius: 16px; background: var(--theme); color: var(--card); font-size: 15px; font-weight: 700; text-decoration: none; }
+  .sheet::backdrop {
+    background: rgba(46, 39, 33, 0.45);
+  }
+  .sheet[open] {
+    animation: up 0.22s ease-out;
+  }
+  @keyframes up {
+    from {
+      transform: translateY(40px);
+      opacity: 0.6;
+    }
+    to {
+      transform: none;
+      opacity: 1;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sheet[open] {
+      animation: none;
+    }
+  }
+  .sheet-inner {
+    display: flex;
+    flex-direction: column;
+    padding: 10px 20px calc(26px + env(safe-area-inset-bottom));
+  }
+  .grip {
+    align-self: center;
+    width: 40px;
+    height: 5px;
+    border-radius: 3px;
+    background: var(--chip-border);
+  }
+  .sheet-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 8px;
+  }
+  .store-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+    padding: 0 10px;
+    border-radius: 999px;
+    background: var(--theme-soft);
+    color: var(--theme);
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--theme-dot);
+  }
+  .close {
+    width: 44px;
+    height: 44px;
+    margin-right: -10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 12px;
+    background: none;
+    color: var(--ink-sub);
+    cursor: pointer;
+  }
+  .title-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 6px;
+  }
+  h2 {
+    margin: 0;
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .hot {
+    font-size: 15px;
+    padding: 2px 11px 3px;
+    flex-shrink: 0;
+  }
+  .meta {
+    font-size: 14px;
+    color: var(--ink-sub);
+    margin-top: 4px;
+  }
+  .price-box {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-top: 18px;
+    padding: 16px 18px;
+    background: var(--bg);
+    border-radius: 18px;
+  }
+  .price-main {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+  }
+  .price-main b {
+    font-size: 44px;
+    font-weight: 700;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-strong);
+  }
+  .unit {
+    font-size: 17px;
+    font-weight: 700;
+  }
+  .tax {
+    font-size: 12px;
+    color: var(--ink-sub);
+    margin-left: 4px;
+  }
+  .price-sub {
+    font-size: 13px;
+    color: var(--ink-sub);
+  }
+  .badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 14px;
+  }
+  .badges :global(.badge) {
+    font-size: 12px;
+    padding: 6px 9px;
+  }
+  dl {
+    margin: 18px 0 0;
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    font-size: 14px;
+  }
+  dl :global(dt) {
+    padding: 11px 0;
+    color: var(--ink-sub);
+    border-top: 1px dashed var(--line-dash);
+  }
+  dl :global(dd) {
+    margin: 0;
+    padding: 11px 0;
+    border-top: 1px dashed var(--line-dash);
+  }
+  dl :global(dt:nth-last-child(2)),
+  dl :global(dd:last-child) {
+    border-bottom: 1px dashed var(--line-dash);
+  }
+  .flyer-link {
+    margin-top: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 52px;
+    border-radius: 16px;
+    background: var(--theme);
+    color: var(--card);
+    font-size: 15px;
+    font-weight: 700;
+    text-decoration: none;
+  }
 </style>

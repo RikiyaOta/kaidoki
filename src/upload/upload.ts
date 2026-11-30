@@ -19,7 +19,9 @@ export interface R2Credentials {
 
 export const SITE_DATA_KEY = 'site-data.json';
 
-export function loadCredentials(file = process.env.KAIDOKI_R2_CREDENTIALS ?? '/run/secrets/r2_credentials'): R2Credentials | null {
+export function loadCredentials(
+  file = process.env.KAIDOKI_R2_CREDENTIALS ?? '/run/secrets/r2_credentials',
+): R2Credentials | null {
   if (!fs.existsSync(file)) return null;
   const c = JSON.parse(fs.readFileSync(file, 'utf8')) as Partial<R2Credentials>;
   for (const k of ['account_id', 'access_key_id', 'secret_access_key'] as const) {

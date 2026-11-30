@@ -3,10 +3,24 @@ import assert from 'node:assert/strict';
 import { checkItem, claudeSchemaJson, passesDomesticRule, schemaErrors, type ExtractedItem } from './validate.ts';
 
 const base: ExtractedItem = {
-  name: '大根', brand: null, origin: '石川・千葉産', is_domestic: true, spec: null, size: '1本',
-  price: 199, price_tax_incl: 214, price_text: null, valid_dates: ['2026-11-22'], time_window: '開店〜17:00',
-  limit: 'お一人様2本限り', conditions: null, discount_type: 'price', tags: ['超目玉'], category: '野菜',
-  excluded_stores: [], side: '片面',
+  name: '大根',
+  brand: null,
+  origin: '石川・千葉産',
+  is_domestic: true,
+  spec: null,
+  size: '1本',
+  price: 199,
+  price_tax_incl: 214,
+  price_text: null,
+  valid_dates: ['2026-11-22'],
+  time_window: '開店〜17:00',
+  limit: 'お一人様2本限り',
+  conditions: null,
+  discount_type: 'price',
+  tags: ['超目玉'],
+  category: '野菜',
+  excluded_stores: [],
+  side: '片面',
 };
 const period = { from: '2026-11-21', to: '2026-11-22' };
 
@@ -37,7 +51,11 @@ test('国産ルール', () => {
 });
 
 test('抽出スキーマ', () => {
-  const ok = { flyer: { valid_from: '2026-11-21', valid_to: '2026-11-22', store_scope_note: '' }, items: [base], events: [] };
+  const ok = {
+    flyer: { valid_from: '2026-11-21', valid_to: '2026-11-22', store_scope_note: '' },
+    items: [base],
+    events: [],
+  };
   assert.deepEqual(schemaErrors('extract-output', ok), []);
   assert.ok(schemaErrors('extract-output', { ...ok, items: [{ ...base, category: '肉類' }] }).length > 0);
 });

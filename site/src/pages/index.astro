@@ -16,6 +16,7 @@ const staleSince = (id: string) => {
 };
 const weekEnd = data.days.at(-1)!.date;
 ---
+
 <Layout title="kaidoki ふたりの台所メモ" details={details} stores={storeNames}>
   {data.days.map((day, i) => (
     <div class="view" data-view={`d${i}`} data-date={day.date} hidden={i !== 0}>
@@ -27,7 +28,9 @@ const weekEnd = data.days.at(-1)!.date;
         {day.headline && (
           <div class="topic">
             <div class="tape" aria-hidden="true"></div>
-            <div class="topic-label" data-rel={i}>{i === 0 ? 'きょう' : i === 1 ? 'あした' : 'この日'}のトピック</div>
+            <div class="topic-label" data-rel={i}>
+              {i === 0 ? 'きょう' : i === 1 ? 'あした' : 'この日'}のトピック
+            </div>
             <p class="hand topic-text">{day.headline}</p>
           </div>
         )}
@@ -35,7 +38,13 @@ const weekEnd = data.days.at(-1)!.date;
       </header>
       <main class="cards">
         {day.stores.map((s) => (
-          <StoreCard data={data} day={s} date={day.date} staleSince={staleSince(s.id)} nextDay={data.days[i + 1]?.stores.find((x) => x.id === s.id) ?? null} />
+          <StoreCard
+            data={data}
+            day={s}
+            date={day.date}
+            staleSince={staleSince(s.id)}
+            nextDay={data.days[i + 1]?.stores.find((x) => x.id === s.id) ?? null}
+          />
         ))}
       </main>
     </div>
@@ -45,17 +54,24 @@ const weekEnd = data.days.at(-1)!.date;
     <header class="head">
       <div class="date-line">
         <span class="date">今週</span>
-        <span class="weekday">{md(today)}〜{md(weekEnd)}</span>
+        <span class="weekday">
+          {md(today)}〜{md(weekEnd)}
+        </span>
       </div>
     </header>
     <main class="cards">
       {data.days.map((day) => {
         const rows = day.stores.flatMap((s) => s.recommendations.map((id) => ({ s, item: data.items[id] })));
-        const evs = day.stores.flatMap((s) => s.events.map((id) => ({ s, ev: data.events[id] }))).filter(({ ev }) => ev.type !== 'notice');
+        const evs = day.stores
+          .flatMap((s) => s.events.map((id) => ({ s, ev: data.events[id] })))
+          .filter(({ ev }) => ev.type !== 'notice');
         return (
           <section class="card week-day" aria-label={`${md(day.date)}（${wd(day.date)}）`}>
             <div class="week-head">
-              <h2 class="hand">{md(day.date)}<span>（{wd(day.date)}）</span></h2>
+              <h2 class="hand">
+                {md(day.date)}
+                <span>（{wd(day.date)}）</span>
+              </h2>
               {day.headline && <p>{day.headline}</p>}
             </div>
             {evs.map(({ s, ev }) => (
@@ -64,13 +80,19 @@ const weekEnd = data.days.at(-1)!.date;
                 <span>{ev.desc}</span>
               </div>
             ))}
-            {day.stores.map((s) =>
-              s.recommendations.length > 0 && (
-                <div class={`week-store-block theme-${data.stores[s.id].theme}`}>
-                  <div class="week-store-label"><span class="dot" aria-hidden="true"></span>{data.stores[s.id].short}</div>
-                  {s.recommendations.map((id) => <ItemRow item={data.items[id]} viewDate={day.date} today={today} />)}
-                </div>
-              ),
+            {day.stores.map(
+              (s) =>
+                s.recommendations.length > 0 && (
+                  <div class={`week-store-block theme-${data.stores[s.id].theme}`}>
+                    <div class="week-store-label">
+                      <span class="dot" aria-hidden="true"></span>
+                      {data.stores[s.id].short}
+                    </div>
+                    {s.recommendations.map((id) => (
+                      <ItemRow item={data.items[id]} viewDate={day.date} today={today} />
+                    ))}
+                  </div>
+                ),
             )}
             {rows.length === 0 && evs.length === 0 && <p class="week-none">目立ったお買い得はありません</p>}
           </section>
@@ -80,19 +102,43 @@ const weekEnd = data.days.at(-1)!.date;
   </div>
 
   <nav class="tabs" aria-label="表示する日">
-    <button type="button" class="tab" data-tab="d0" aria-pressed="true">今日<span>{md(data.days[0].date)}</span></button>
-    <button type="button" class="tab" data-tab="d1" aria-pressed="false">明日<span>{md(data.days[1]?.date ?? today)}</span></button>
-    <button type="button" class="tab" data-tab="week" aria-pressed="false">今週<span>{md(today)}〜{md(weekEnd)}</span></button>
+    <button type="button" class="tab" data-tab="d0" aria-pressed="true">
+      今日<span>{md(data.days[0].date)}</span>
+    </button>
+    <button type="button" class="tab" data-tab="d1" aria-pressed="false">
+      明日<span>{md(data.days[1]?.date ?? today)}</span>
+    </button>
+    <button type="button" class="tab" data-tab="week" aria-pressed="false">
+      今週
+      <span>
+        {md(today)}〜{md(weekEnd)}
+      </span>
+    </button>
   </nav>
-  <p class="foot">最終更新 {new Date(data.generated_at).toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })} ・ 生鮮品は国産のみ表示</p>
+  <p class="foot">
+    最終更新{' '}
+    {new Date(data.generated_at).toLocaleString('ja-JP', {
+      timeZone: 'Asia/Tokyo',
+      month: 'numeric',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    })}{' '}
+    ・ 生鮮品は国産のみ表示
+  </p>
 </Layout>
 
 <script>
   // ビルド後に日付が変わっていても、端末の日付を「今日」として表示する
   // ?date=YYYY-MM-DD で表示日を指定できる（確認用）
-  const jst = new URLSearchParams(location.search).get('date') ?? new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Tokyo' }).format(new Date());
+  const jst =
+    new URLSearchParams(location.search).get('date') ??
+    new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Tokyo' }).format(new Date());
   const views = [...document.querySelectorAll<HTMLElement>('[data-view^="d"]')];
-  const offset = Math.max(0, views.findIndex((v) => v.dataset.date === jst));
+  const offset = Math.max(
+    0,
+    views.findIndex((v) => v.dataset.date === jst),
+  );
   const tabs = [...document.querySelectorAll<HTMLButtonElement>('[data-tab]')];
   const md = (d: string) => `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}`;
   const target = (tab: string) => (tab === 'week' ? 'week' : `d${Number(tab.slice(1)) + offset}`);
@@ -111,52 +157,195 @@ const weekEnd = data.days.at(-1)!.date;
     const id = target(tab);
     document.querySelectorAll<HTMLElement>('[data-view]').forEach((v) => (v.hidden = v.dataset.view !== id));
     tabs.forEach((t) => t.setAttribute('aria-pressed', String(t.dataset.tab === tab)));
-    try { sessionStorage.setItem('kaidoki-tab', tab); } catch {}
+    try {
+      sessionStorage.setItem('kaidoki-tab', tab);
+    } catch {}
     window.scrollTo({ top: 0 });
   }
   tabs.forEach((t) => t.addEventListener('click', () => show(t.dataset.tab!)));
   let saved = 'd0';
-  try { saved = sessionStorage.getItem('kaidoki-tab') ?? 'd0'; } catch {}
+  try {
+    saved = sessionStorage.getItem('kaidoki-tab') ?? 'd0';
+  } catch {}
   show(saved);
 </script>
 
 <style>
-  .view { flex: 1; }
-  .head { display: flex; flex-direction: column; gap: 14px; padding: 24px 18px 4px; }
-  .date-line { display: flex; align-items: baseline; gap: 6px; }
-  .date { font-size: 30px; font-weight: 700; letter-spacing: 0.01em; }
-  .weekday { font-size: 16px; font-weight: 500; color: var(--ink-sub); }
-  .topic { position: relative; background: var(--card); border-radius: 16px; padding: 16px 16px 14px; box-shadow: var(--shadow); }
-  .tape { position: absolute; top: -7px; left: 22px; width: 54px; height: 14px; background: var(--tape); border-radius: 3px; transform: rotate(-4deg); }
-  .topic-label { font-size: 11px; font-weight: 500; color: var(--ink-sub); margin-bottom: 6px; }
-  .topic-text { margin: 0; font-size: 17px; line-height: 1.65; color: var(--ink-strong); }
-  .cards { display: flex; flex-direction: column; gap: 14px; padding: 12px 14px 24px; }
+  .view {
+    flex: 1;
+  }
+  .head {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 24px 18px 4px;
+  }
+  .date-line {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+  .date {
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+  }
+  .weekday {
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--ink-sub);
+  }
+  .topic {
+    position: relative;
+    background: var(--card);
+    border-radius: 16px;
+    padding: 16px 16px 14px;
+    box-shadow: var(--shadow);
+  }
+  .tape {
+    position: absolute;
+    top: -7px;
+    left: 22px;
+    width: 54px;
+    height: 14px;
+    background: var(--tape);
+    border-radius: 3px;
+    transform: rotate(-4deg);
+  }
+  .topic-label {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--ink-sub);
+    margin-bottom: 6px;
+  }
+  .topic-text {
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.65;
+    color: var(--ink-strong);
+  }
+  .cards {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 12px 14px 24px;
+  }
 
-  .week-head { padding: 14px 16px 8px; display: flex; flex-direction: column; gap: 4px; }
-  .week-head h2 { margin: 0; font-size: 20px; }
-  .week-head h2 span { font-size: 14px; color: var(--ink-sub); font-family: var(--font); font-weight: 500; }
-  .week-head p { margin: 0; font-size: 13px; color: var(--ink-sub); line-height: 1.6; }
-  .week-event { display: flex; align-items: center; gap: 8px; padding: 4px 16px; font-size: 13px; }
-  .week-store { font-size: 11px; font-weight: 700; color: var(--theme); background: var(--theme-soft); border-radius: 6px; padding: 3px 7px; white-space: nowrap; }
-  .week-store-block { border-top: 1px dashed var(--line-dash); margin-top: 6px; }
-  .week-store-label { display: flex; align-items: center; gap: 6px; padding: 10px 16px 0; font-size: 12px; font-weight: 700; color: var(--theme); }
-  .week-store-block :global(.item:first-of-type) { border-top: 0; }
-  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--theme-dot); }
-  .week-none { margin: 0; padding: 4px 16px 16px; font-size: 13px; color: var(--ink-sub); }
-  .week-day { padding-bottom: 4px; }
+  .week-head {
+    padding: 14px 16px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .week-head h2 {
+    margin: 0;
+    font-size: 20px;
+  }
+  .week-head h2 span {
+    font-size: 14px;
+    color: var(--ink-sub);
+    font-family: var(--font);
+    font-weight: 500;
+  }
+  .week-head p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--ink-sub);
+    line-height: 1.6;
+  }
+  .week-event {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 16px;
+    font-size: 13px;
+  }
+  .week-store {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--theme);
+    background: var(--theme-soft);
+    border-radius: 6px;
+    padding: 3px 7px;
+    white-space: nowrap;
+  }
+  .week-store-block {
+    border-top: 1px dashed var(--line-dash);
+    margin-top: 6px;
+  }
+  .week-store-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 16px 0;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--theme);
+  }
+  .week-store-block :global(.item:first-of-type) {
+    border-top: 0;
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--theme-dot);
+  }
+  .week-none {
+    margin: 0;
+    padding: 4px 16px 16px;
+    font-size: 13px;
+    color: var(--ink-sub);
+  }
+  .week-day {
+    padding-bottom: 4px;
+  }
 
   .tabs {
-    position: sticky; bottom: 0; margin-top: auto; padding: 10px 16px calc(14px + env(safe-area-inset-bottom));
-    background: var(--bg); border-top: 1px solid var(--line-dash);
-    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px;
+    position: sticky;
+    bottom: 0;
+    margin-top: auto;
+    padding: 10px 16px calc(14px + env(safe-area-inset-bottom));
+    background: var(--bg);
+    border-top: 1px solid var(--line-dash);
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
   }
   .tab {
-    min-height: 52px; border-radius: 14px; font-size: 14px; font-weight: 700; display: flex; flex-direction: column;
-    align-items: center; justify-content: center; gap: 2px; cursor: pointer;
-    border: 1px solid var(--chip-border); background: var(--card); color: var(--ink);
+    min-height: 52px;
+    border-radius: 14px;
+    font-size: 14px;
+    font-weight: 700;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    cursor: pointer;
+    border: 1px solid var(--chip-border);
+    background: var(--card);
+    color: var(--ink);
   }
-  .tab span { font-size: 10px; font-weight: 500; opacity: 0.85; }
-  .tab[aria-pressed='true'] { border-color: transparent; background: var(--ink); color: var(--card); }
-  .tab:disabled { opacity: 0.4; }
-  .foot { margin: 0; padding: 0 16px 16px; font-size: 11px; color: var(--ink-sub); text-align: center; background: var(--bg); }
+  .tab span {
+    font-size: 10px;
+    font-weight: 500;
+    opacity: 0.85;
+  }
+  .tab[aria-pressed='true'] {
+    border-color: transparent;
+    background: var(--ink);
+    color: var(--card);
+  }
+  .tab:disabled {
+    opacity: 0.4;
+  }
+  .foot {
+    margin: 0;
+    padding: 0 16px 16px;
+    font-size: 11px;
+    color: var(--ink-sub);
+    text-align: center;
+    background: var(--bg);
+  }
 </style>

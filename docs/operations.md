@@ -58,14 +58,14 @@ Mac mini から `kaidoki-data` に `site-data.json` を置くためのキー。�
 
 ## よく使うコマンド
 
-| コマンド | 内容 |
-|---|---|
-| `mise run up` | VM 起動（停止中なら）→ イメージ更新 → 常駐コンテナ起動。何度実行しても安全 |
-| `mise run down` | コンテナ停止（VM は残す）。`mise run down -- --vm` で VM も停止 |
-| `mise run status` | VM・コンテナの状態と最近のログ |
-| `mise run pipeline` | パイプラインを今すぐ1回実行 |
-| `mise run secrets:set` | Claude のトークンの登録・更新 |
-| `mise run install-autostart` / `uninstall-autostart` | ログイン時の自動起動 |
+| コマンド                                             | 内容                                                                       |
+| ---------------------------------------------------- | -------------------------------------------------------------------------- |
+| `mise run up`                                        | VM 起動（停止中なら）→ イメージ更新 → 常駐コンテナ起動。何度実行しても安全 |
+| `mise run down`                                      | コンテナ停止（VM は残す）。`mise run down -- --vm` で VM も停止            |
+| `mise run status`                                    | VM・コンテナの状態と最近のログ                                             |
+| `mise run pipeline`                                  | パイプラインを今すぐ1回実行                                                |
+| `mise run secrets:set`                               | Claude のトークンの登録・更新                                              |
+| `mise run install-autostart` / `uninstall-autostart` | ログイン時の自動起動                                                       |
 
 コードや `compose.yaml`、`local/stores/` を変えたら `mise run up` でイメージを作り直す。
 トークンを更新したときも `mise run up`（コンテナを作り直して新しい値を渡す）。

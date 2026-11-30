@@ -38,5 +38,5 @@ variable "custom_domain_enabled" {
     最初は false で apply し、GitHub Actions で一度デプロイしてから true にする（docs/infra.md）。
   EOT
   type        = bool
-  default     = false
+  default     = true
 }

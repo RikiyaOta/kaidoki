@@ -17,6 +17,8 @@ else
   fi
 fi
 
+require_vm_sees_repo
+
 mkdir -p "${ROOT}/data" "${ROOT}/logs" "${ROOT}/local/stores"
 
 # R2 の認証情報（local/r2.json）は本人だけが読めるようにしておく

@@ -33,17 +33,21 @@ platform が Environment `production`（使えるブランチは main だけ）�
 
 ## GitHub Actions
 
-| ワークフロー          | いつ                                                                 | 何を                                                                             |
-| --------------------- | -------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| `terraform-plan.yml`  | PR にオーナーが `/plan` とコメントしたとき                           | PR のコードで `terraform plan` し、結果を PR にコメント（platform と同じ仕組み） |
-| `terraform-apply.yml` | `infra/terraform/` の変更が main に入ったとき、手動                  | `terraform apply`                                                                |
-| `deploy.yml`          | 0:20 / 7:30 / 18:30（JST）、サイトのコードが main に入ったとき、手動 | R2 から `site-data.json` を取り、Astro でビルドして `wrangler deploy`            |
+| ワークフロー          | いつ                                                                 | 何を                                                                                        |
+| --------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `terraform-plan.yml`  | PR にオーナーが `/plan` とコメントしたとき                           | PR のコードで `terraform plan` し、結果を PR にコメント（platform と同じ仕組み）            |
+| `terraform-apply.yml` | `infra/terraform/` の変更が main に入ったとき、手動                  | `terraform apply`                                                                           |
+| `deploy.yml`          | 0:20 / 7:30 / 18:30（JST）、サイトのコードが main に入ったとき、手動 | R2 から `site-data.json` を取り、Astro でビルドして `wrangler deploy`                       |
+| `ci.yml`              | PR、main への push                                                   | 整形・型・テスト・サンプルでのサイトのビルド・Terraform の整形と検証・`actions.lock` の検証 |
 
 - `/plan` は main にある `terraform-plan.yml` が動くので、PR でワークフローを書き換えても影響しない。フォークの PR は plan しない
 - platform と違い、plan にも apply と同じトークンを使う（読み取り専用のトークンを分けていない）。`/plan` の前に、PR の差分に `data "external"`・`local-exec`・`http` data source や、provider の追加がないかを確認する
 - `deploy.yml` は、`site-data.json` の中身をログに出さない。artifact にも残さない（公開リポジトリの artifact は誰でもダウンロードできる）
 - 公開リポジトリの定期実行は、リポジトリに60日間動きがないと GitHub が止める。止まったら Actions の画面から有効にし直す
 - `.github/` の変更は、AI 用の GitHub App では push できない（Workflows の権限を付けていない）。コミットまでにして、push は本人が行う
+- アクションのバージョンは、`uses:` にはタグで書き、コミットは `.github/workflows/actions.lock` で固定する（[workflow lockfiles](https://docs.github.com/en/actions/concepts/security/workflow-dependency-lockfiles)）。
+  ロックファイルがあると、Actions は記録したコミットだけを動かす。`uses:` を足したり変えたりしたら `gh actions-lock` で作り直す（手で編集しない）。
+  拡張は `gh extension install github/gh-actions-lock --pin <版>` で入れる。CI の `actions-lock` ジョブが食い違いを検出する
 
 ## 初回の手順
 

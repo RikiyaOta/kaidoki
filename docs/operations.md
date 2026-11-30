@@ -97,6 +97,8 @@ Mac mini から `kaidoki-data` に `site-data.json` を置くためのキー。�
 - **好み判定をやり直したい**: `docker-compose run --rm fetcher node src/cli.ts prepare-match --force` の後に `mise run pipeline`
   （または `data/recommendations/latest.json` を消す）
 - **チラシを取り直したい**: `data/state/sources.json` から該当の flyer_id を消す
+- **「kaidoki VM の中から … が見えません」・`scripts/pipeline.sh` が見つからない**: VM の起動後に、リポジトリを消して同じパスに
+  clone し直すと起きる（VM の共有は、起動したときのディレクトリに結び付いている）。`mise run down -- --vm && mise run up` で VM を起動し直す
 - **claude コンテナが API に繋がらない**: `docker logs kaidoki-egress-proxy-1`、許可リストは `docker/egress-proxy/allowlist.txt`
 
 ## UI の確認（開発用）

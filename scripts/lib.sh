@@ -33,6 +33,17 @@ vm_running() {
   colima status -p "$PROFILE" >/dev/null 2>&1
 }
 
+# VM の中からリポジトリが見えるか。scheduler はリポジトリを同じ絶対パスでマウントするので、
+# 見えないと空のディレクトリがマウントされ、scripts/pipeline.sh などが見つからなくなる。
+# VM の起動後にリポジトリを消して同じパスに clone し直すと、こうなる（共有は起動時のディレクトリに結び付く）。
+require_vm_sees_repo() {
+  if ! colima ssh -p "$PROFILE" -- test -f "${ROOT}/compose.yaml" >/dev/null 2>&1; then
+    log "kaidoki VM の中から ${ROOT} が見えません"
+    log "VM を起動し直してください: mise run down -- --vm && mise run up"
+    exit 1
+  fi
+}
+
 # キーチェーンから読み出して環境変数にする（値は表示しない）
 load_secrets() {
   local name val missing=()

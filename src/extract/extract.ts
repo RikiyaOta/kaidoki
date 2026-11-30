@@ -4,7 +4,7 @@ import { dataPath, jstDate, log, readJson, writeJson } from '../lib/util.ts';
 import type { StoreId } from '../fetch/types.ts';
 import { storeInfo } from '../fetch/stores.ts';
 import type { FlyerMeta } from '../fetch/fetch.ts';
-import { checkItem, loadSchema, schemaErrors, type ExtractedItem } from '../validate/validate.ts';
+import { checkItem, claudeSchemaJson, schemaErrors, type ExtractedItem } from '../validate/validate.ts';
 
 /** claude コンテナから見た data/raw のパス */
 const CLAUDE_RAW = '/work/raw';
@@ -57,7 +57,7 @@ function renderTemplate(tpl: string, vars: Record<string, string>): string {
 /** まだ抽出していないチラシごとに claude のジョブ（prompt.md と schema.json）を用意する */
 export function prepareExtract(): string[] {
   const tpl = fs.readFileSync(new URL('../../prompts/extract.md', import.meta.url), 'utf8');
-  const schema = JSON.stringify(loadSchema('extract-output'));
+  const schema = claudeSchemaJson('extract-output');
   const jobs: string[] = [];
   const rawRoot = dataPath('raw');
   if (!fs.existsSync(rawRoot)) return jobs;

@@ -3,7 +3,7 @@ import path from 'node:path';
 import { addDays, dataPath, jstDate, log, readJson, writeJson } from '../lib/util.ts';
 import { storeInfo } from '../fetch/stores.ts';
 import { loadExtracted, eventActiveOn } from '../data/store.ts';
-import { loadSchema, passesDomesticRule, schemaErrors } from '../validate/validate.ts';
+import { claudeSchemaJson, passesDomesticRule, schemaErrors } from '../validate/validate.ts';
 import { parseClaudeOutput, type Item } from '../extract/extract.ts';
 
 export const HORIZON_DAYS = 7;
@@ -98,7 +98,7 @@ export function prepareMatch(opts: { today?: string; force?: boolean } = {}): st
   const dir = dataPath('claude-in', job);
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, 'prompt.md'), prompt);
-  fs.writeFileSync(path.join(dir, 'schema.json'), JSON.stringify(loadSchema('match-output')));
+  fs.writeFileSync(path.join(dir, 'schema.json'), claudeSchemaJson('match-output'));
   writeJson(path.join(dir, 'meta.json'), { today, dates, input_hash: inputHash });
   return job;
 }

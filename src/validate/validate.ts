@@ -10,6 +10,18 @@ export function loadSchema(name: string): object {
   return JSON.parse(fs.readFileSync(new URL(`../../schemas/${name}.schema.json`, import.meta.url), 'utf8'));
 }
 
+/**
+ * claude の --json-schema に渡す形のスキーマ（JSON 文字列）。
+ * claude は draft 2020-12 のメタスキーマを持っていないので、$schema があると
+ * 「no schema with key or ref ...」で起動に失敗する。$schema と $id を外して渡す
+ * （中身は 2020-12 固有の機能を使っていないので、どの版として読まれても同じ意味になる）。
+ * 結果の検証は、このファイルの Ajv2020 で元のスキーマを使って行う。
+ */
+export function claudeSchemaJson(name: string): string {
+  const { $schema: _s, $id: _i, ...rest } = loadSchema(name) as Record<string, unknown>;
+  return JSON.stringify(rest);
+}
+
 export function schemaErrors(name: string, value: unknown): string[] {
   const validate = ajv.getSchema(`kaidoki/${name}`) ?? ajv.compile(loadSchema(name));
   if (validate(value)) return [];

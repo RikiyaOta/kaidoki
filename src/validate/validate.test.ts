@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { checkItem, passesDomesticRule, schemaErrors, type ExtractedItem } from './validate.ts';
+import { checkItem, claudeSchemaJson, passesDomesticRule, schemaErrors, type ExtractedItem } from './validate.ts';
 
 const base: ExtractedItem = {
   name: '大根', brand: null, origin: '石川・千葉産', is_domestic: true, spec: null, size: '1本',
@@ -40,4 +40,13 @@ test('抽出スキーマ', () => {
   const ok = { flyer: { valid_from: '2026-11-21', valid_to: '2026-11-22', store_scope_note: '' }, items: [base], events: [] };
   assert.deepEqual(schemaErrors('extract-output', ok), []);
   assert.ok(schemaErrors('extract-output', { ...ok, items: [{ ...base, category: '肉類' }] }).length > 0);
+});
+
+test('claude に渡すスキーマには $schema と $id を入れない（claude が 2020-12 のメタスキーマを読めないため）', () => {
+  for (const name of ['extract-output', 'match-output']) {
+    const s = JSON.parse(claudeSchemaJson(name));
+    assert.equal(s.$schema, undefined);
+    assert.equal(s.$id, undefined);
+    assert.equal(s.type, 'object');
+  }
 });

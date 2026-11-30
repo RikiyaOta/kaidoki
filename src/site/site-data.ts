@@ -4,7 +4,7 @@ import type { StoreId } from '../fetch/types.ts';
 import { STORES, requireStores } from '../fetch/stores.ts';
 import type { FetchStatus } from '../fetch/fetch.ts';
 import type { Item } from '../extract/extract.ts';
-import { eventActiveOn, itemActiveOn, loadExtracted } from '../data/store.ts';
+import { flyerEventsOn, itemActiveOn, loadExtracted, recurringEventsOn } from '../data/store.ts';
 import { passesDomesticRule } from '../validate/validate.ts';
 import { HORIZON_DAYS, latestMatchPath, type MatchResult } from '../match/match.ts';
 
@@ -137,10 +137,11 @@ export function buildSiteData(today = jstDate()): SiteData {
         .filter((f) => f.flyer.valid_to && f.flyer.valid_to < date)
         .sort((a, b) => (b.flyer.valid_to ?? '').localeCompare(a.flyer.valid_to ?? ''))[0];
 
-      const dayEvents = storeFlyers.flatMap((f) =>
-        f.events.filter((ev) => eventActiveOn(ev, date, f.flyer)).map((ev) => ({ ev, f })),
-      );
-      for (const { ev } of dayEvents) {
+      const flyerEvents = flyerEventsOn(flyers, store, date);
+      const closed = flyerEvents.some((ev) => ev.store_closed && ev.dates.includes(date));
+      // 毎週決まった曜日のお得情報（チラシがない日も出す。休業日は出さない）
+      const dayEvents = [...flyerEvents, ...(closed ? [] : recurringEventsOn(STORES[store], date, flyerEvents))];
+      for (const ev of dayEvents) {
         events[ev.id] = {
           id: ev.id,
           type: ev.type,
@@ -157,7 +158,6 @@ export function buildSiteData(today = jstDate()): SiteData {
         .sort((a, b) => (b.score ?? 0) - (a.score ?? 0) || (a.price_tax_incl ?? 1e9) - (b.price_tax_incl ?? 1e9))
         .slice(0, TOP_N);
 
-      const closed = dayEvents.some(({ ev }) => ev.store_closed && ev.dates.includes(date));
       const st: StoreStatus = closed ? 'closed' : current.length === 0 ? 'waiting' : recs.length === 0 ? 'empty' : 'ok';
       const cur = current[0]?.flyer;
       return {
@@ -166,7 +166,7 @@ export function buildSiteData(today = jstDate()): SiteData {
         flyer: cur ? { valid_from: cur.valid_from, valid_to: cur.valid_to, url: cur.source_url } : null,
         last_flyer: last ? { valid_from: last.flyer.valid_from, valid_to: last.flyer.valid_to } : null,
         recommendations: recs.map((r) => r.id),
-        events: dayEvents.map(({ ev }) => ev.id),
+        events: dayEvents.map((ev) => ev.id),
         total_items: active.length,
       };
     }),
@@ -185,7 +185,10 @@ export function buildSiteData(today = jstDate()): SiteData {
     generated_at: new Date().toISOString(),
     today,
     stores: Object.fromEntries(
-      storeIds.map((s) => [s, { ...STORES[s], fetch: status.stores[s] ?? null }]),
+      storeIds.map((s) => {
+        const { recurring_events: _recurring, ...info } = STORES[s];
+        return [s, { ...info, fetch: status.stores[s] ?? null }];
+      }),
     ) as SiteData['stores'],
     days,
     items,

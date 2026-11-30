@@ -1,8 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { addDays, dataPath, jstDate, log, readJson, writeJson } from '../lib/util.ts';
-import { storeInfo } from '../fetch/stores.ts';
-import { loadExtracted, eventActiveOn } from '../data/store.ts';
+import { STORES, storeInfo } from '../fetch/stores.ts';
+import { eventActiveOn, flyerEventsOn, loadExtracted, recurringEventsOn } from '../data/store.ts';
 import { claudeSchemaJson, passesDomesticRule, schemaErrors } from '../validate/validate.ts';
 import { parseClaudeOutput, type Item } from '../extract/extract.ts';
 
@@ -81,6 +81,22 @@ export function prepareMatch(opts: { today?: string; force?: boolean } = {}): st
           `- ${storeInfo(ev.store).short}: ${ev.desc}（${ev.dates.map((d) => d.slice(5)).join(',') || ev.recurrence || 'チラシ期間中'}）${ev.conditions ? ' ' + ev.conditions : ''}`,
       ),
   );
+  // 毎週決まった曜日のお得情報（StoreInfo.recurring_events）。当てはまる日付を添える
+  const weekly = new Map<string, { short: string; desc: string; conditions: string | null; dates: string[] }>();
+  for (const info of Object.values(STORES)) {
+    for (const d of dates) {
+      for (const ev of recurringEventsOn(info, d, flyerEventsOn(flyers, info.id, d))) {
+        const w = weekly.get(ev.id) ?? { short: info.short, desc: ev.desc, conditions: ev.conditions, dates: [] };
+        w.dates.push(d);
+        weekly.set(ev.id, w);
+      }
+    }
+  }
+  for (const w of weekly.values()) {
+    events.push(
+      `- ${w.short}: ${w.desc}（${w.dates.map((d) => d.slice(5)).join(',')}）${w.conditions ? ' ' + w.conditions : ''}`,
+    );
+  }
 
   const inputHash = `${today}:${items.map((i) => i.id).join(',')}:${hashText(preferences)}`;
   const prev = readJson<MatchResult | null>(latestMatchPath(), null);

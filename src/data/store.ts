@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { dataPath, readJson } from '../lib/util.ts';
 import type { ExtractedFlyer, StoreEvent } from '../extract/extract.ts';
+import type { StoreInfo } from '../fetch/types.ts';
 
 /** data/extracted/<店>/<flyer_id>.json をすべて読む（検証を通ったチラシだけが置かれている） */
 export function loadExtracted(): ExtractedFlyer[] {
@@ -42,4 +43,45 @@ export function eventActiveOn(
   if (ev.dates.length) return ev.dates.includes(date);
   if (flyer.valid_from && flyer.valid_to) return flyer.valid_from <= date && date <= flyer.valid_to;
   return true;
+}
+
+/** その店の、その日に有効なチラシのイベント */
+export function flyerEventsOn(flyers: ExtractedFlyer[], store: string, date: string): StoreEvent[] {
+  return flyers
+    .filter((f) => f.flyer.store === store)
+    .flatMap((f) => f.events.filter((ev) => eventActiveOn(ev, date, f.flyer)));
+}
+
+const nfkc = (s: string) => s.normalize('NFKC');
+
+/**
+ * その日に当てはまる、店の決まったお得情報（StoreInfo.recurring_events）を、チラシのイベントと同じ形で返す。
+ * - 曜日が合う日だけ
+ * - その日のチラシのイベントに skip_if_flyer_mentions の文字列があれば、チラシのほうを優先して返さない
+ * - 休業日の判定は呼び出し側で行う
+ */
+export function recurringEventsOn(
+  info: Pick<StoreInfo, 'id' | 'recurring_events'>,
+  date: string,
+  flyerEvents: Pick<StoreEvent, 'desc' | 'conditions'>[],
+): StoreEvent[] {
+  const weekday = new Date(`${date}T00:00:00Z`).getUTCDay();
+  return (info.recurring_events ?? [])
+    .filter((r) => r.weekdays.includes(weekday))
+    .filter((r) => {
+      const key = r.skip_if_flyer_mentions;
+      if (!key) return true;
+      return !flyerEvents.some((ev) => nfkc(`${ev.desc} ${ev.conditions ?? ''}`).includes(nfkc(key)));
+    })
+    .map((r) => ({
+      id: `${info.id}-weekly-${r.id}`,
+      store: info.id,
+      flyer_id: '',
+      type: r.type,
+      dates: [],
+      recurrence: r.recurrence,
+      desc: r.desc,
+      conditions: r.conditions ?? null,
+      store_closed: false,
+    }));
 }

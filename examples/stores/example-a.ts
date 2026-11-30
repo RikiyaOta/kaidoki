@@ -11,6 +11,17 @@ export const info: StoreInfo = {
   theme: 'green',
   flyer_page: 'https://example.com/flyers/',
   order: 1,
+  // 毎週決まった曜日のお得情報（チラシが出ない週も、その曜日に表示する）
+  recurring_events: [
+    {
+      id: 'member-tuesday',
+      weekdays: [2],
+      type: 'store_discount',
+      desc: 'みどり会員 全品5%引き',
+      recurrence: '毎週火曜',
+      skip_if_flyer_mentions: '5%引',
+    },
+  ],
 };
 
 /** チラシページの HTML から、チラシ（見出し＋画像）を取り出す */

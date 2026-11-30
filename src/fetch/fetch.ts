@@ -40,7 +40,12 @@ async function makeTiles(file: string): Promise<{ width: number; height: number;
       const top = Math.min(Math.round((height / rows) * r - (th - height / rows) / 2), height - th);
       const out = `${base}.tile-r${r + 1}c${c + 1}.jpg`;
       await sharp(file)
-        .extract({ left: Math.max(0, left), top: Math.max(0, top), width: Math.min(tw, width), height: Math.min(th, height) })
+        .extract({
+          left: Math.max(0, left),
+          top: Math.max(0, top),
+          width: Math.min(tw, width),
+          height: Math.min(th, height),
+        })
         .jpeg({ quality: 92 })
         .toFile(out);
       tiles.push(path.basename(out));
@@ -85,7 +90,10 @@ export async function fetchAll(opts: { stores?: StoreId[]; today?: string } = {}
       const adapter = ADAPTERS[store];
       if (!adapter) throw new Error(`店のアダプタがない: ${store}`);
       const found = await adapter.discover(today);
-      log(`fetch ${store}: ${found.length} 件のチラシを確認`, found.map((f) => f.flyer_id));
+      log(
+        `fetch ${store}: ${found.length} 件のチラシを確認`,
+        found.map((f) => f.flyer_id),
+      );
       for (const src of found) {
         if (state.flyers[src.flyer_id]) continue;
         const meta = await download(src, now);

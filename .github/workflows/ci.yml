@@ -1,0 +1,60 @@
+# PR と main への push で、最低限のチェックをする（整形・型・テスト・サイトのビルド・Terraform の整形と検証）。
+# 秘密情報も Environment も使わない。権限は contents: read だけ。
+# サイトのビルドは、架空の店のサンプルデータ（src/dev/make-sample.ts）で行う。
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    env:
+      ASTRO_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
+        with:
+          cache: false
+          install_args: node pnpm terraform
+
+      - name: 依存を入れる
+        run: pnpm install --frozen-lockfile
+
+      - name: 整形（oxfmt）
+        run: pnpm fmt:check
+
+      - name: 型チェック
+        run: pnpm check
+
+      - name: テスト
+        run: pnpm test
+
+      - name: サイトのビルド（サンプルデータ）
+        env:
+          KAIDOKI_DATA: ${{ runner.temp }}/sample
+        run: |
+          node src/dev/make-sample.ts
+          pnpm run --silent site:build
+
+      - name: Terraform の整形
+        run: terraform fmt -check -recursive -diff infra/terraform
+
+      - name: Terraform の検証
+        run: |
+          terraform -chdir=infra/terraform init -backend=false -input=false -no-color
+          terraform -chdir=infra/terraform validate -no-color

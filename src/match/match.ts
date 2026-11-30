@@ -44,7 +44,10 @@ function yen(n: number | null): string {
 }
 
 function itemLine(it: Item): string {
-  const price = it.price !== null || it.price_tax_incl !== null ? `${yen(it.price)}/${yen(it.price_tax_incl)}円` : (it.price_text ?? '');
+  const price =
+    it.price !== null || it.price_tax_incl !== null
+      ? `${yen(it.price)}/${yen(it.price_tax_incl)}円`
+      : (it.price_text ?? '');
   const cond = [it.time_window, it.limit, it.conditions].filter(Boolean).join('・');
   return [
     it.id,
@@ -73,7 +76,10 @@ export function prepareMatch(opts: { today?: string; force?: boolean } = {}): st
   const events = flyers.flatMap((f) =>
     f.events
       .filter((ev) => dates.some((d) => eventActiveOn(ev, d, f.flyer)))
-      .map((ev) => `- ${storeInfo(ev.store).short}: ${ev.desc}（${ev.dates.map((d) => d.slice(5)).join(',') || ev.recurrence || 'チラシ期間中'}）${ev.conditions ? ' ' + ev.conditions : ''}`),
+      .map(
+        (ev) =>
+          `- ${storeInfo(ev.store).short}: ${ev.desc}（${ev.dates.map((d) => d.slice(5)).join(',') || ev.recurrence || 'チラシ期間中'}）${ev.conditions ? ' ' + ev.conditions : ''}`,
+      ),
   );
 
   const inputHash = `${today}:${items.map((i) => i.id).join(',')}:${hashText(preferences)}`;
@@ -105,7 +111,10 @@ export function prepareMatch(opts: { today?: string; force?: boolean } = {}): st
 
 export function ingestMatch(job: string): MatchResult {
   const dir = dataPath('claude-in', job);
-  const meta = readJson<{ today: string; dates: string[]; input_hash: string }>(path.join(dir, 'meta.json'), null as never);
+  const meta = readJson<{ today: string; dates: string[]; input_hash: string }>(
+    path.join(dir, 'meta.json'),
+    null as never,
+  );
   const out = parseClaudeOutput(fs.readFileSync(dataPath('claude-out', `${job}.json`), 'utf8')) as {
     recommendations: Recommendation[];
     headlines: { date: string; text: string }[];

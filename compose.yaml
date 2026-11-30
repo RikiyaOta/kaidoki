@@ -14,7 +14,7 @@ x-common: &common
     TZ: Asia/Tokyo
   logging:
     driver: local
-    options: { max-size: "5m", max-file: "3" }
+    options: { max-size: '5m', max-file: '3' }
 
 x-hardening: &hardening
   read_only: true
@@ -61,7 +61,7 @@ services:
     build: { context: ., dockerfile: docker/app/Dockerfile }
     image: kaidoki/app
     profiles: [job]
-    user: "${KAIDOKI_UID:-501}:${KAIDOKI_GID:-20}"
+    user: '${KAIDOKI_UID:-501}:${KAIDOKI_GID:-20}'
     volumes:
       - ./data:/app/data
       - ./logs:/app/logs
@@ -73,16 +73,16 @@ services:
     build: { context: docker/claude }
     image: kaidoki/claude
     profiles: [job]
-    user: "${KAIDOKI_UID:-501}:${KAIDOKI_GID:-20}"
+    user: '${KAIDOKI_UID:-501}:${KAIDOKI_GID:-20}'
     environment:
       TZ: Asia/Tokyo
       HTTPS_PROXY: http://egress-proxy:3128
       HTTP_PROXY: http://egress-proxy:3128
-      NO_PROXY: ""
-      CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1"
-      DISABLE_AUTOUPDATER: "1"
+      NO_PROXY: ''
+      CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: '1'
+      DISABLE_AUTOUPDATER: '1'
       HOME: /home/kaidoki
-    tmpfs: [/tmp, "/home/kaidoki:uid=${KAIDOKI_UID:-501}"]
+    tmpfs: [/tmp, '/home/kaidoki:uid=${KAIDOKI_UID:-501}']
     volumes:
       # 入力（チラシ画像・ジョブごとのプロンプト）はすべて読み取り専用。
       # 結果は stdout で返し、ファイルは書かせない（使えるツールは Read のみ）
@@ -96,8 +96,8 @@ services:
     <<: [*common, *hardening]
     image: kaidoki/app
     profiles: [job]
-    user: "${KAIDOKI_UID:-501}:${KAIDOKI_GID:-20}"
-    command: ["node", "src/cli.ts", "upload"]
+    user: '${KAIDOKI_UID:-501}:${KAIDOKI_GID:-20}'
+    command: ['node', 'src/cli.ts', 'upload']
     volumes:
       - ./data/site:/app/data/site:ro
       - ./logs:/app/logs

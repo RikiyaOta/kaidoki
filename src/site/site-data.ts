@@ -62,7 +62,18 @@ export interface SiteDay {
 export interface SiteData {
   generated_at: string;
   today: string;
-  stores: Record<StoreId, { id: StoreId; name: string; short: string; theme: string; flyer_page: string; order?: number; fetch: FetchStatus['stores'][string] | null }>;
+  stores: Record<
+    StoreId,
+    {
+      id: StoreId;
+      name: string;
+      short: string;
+      theme: string;
+      flyer_page: string;
+      order?: number;
+      fetch: FetchStatus['stores'][string] | null;
+    }
+  >;
   days: SiteDay[];
   items: Record<string, SiteItem>;
   events: Record<string, SiteEvent>;
@@ -81,7 +92,11 @@ export function buildSiteData(today = jstDate()): SiteData {
 
   const items: Record<string, SiteItem> = {};
   const events: Record<string, SiteEvent> = {};
-  const toSite = (it: Item, flyerUrl: string, period: { valid_from: string | null; valid_to: string | null }): SiteItem => ({
+  const toSite = (
+    it: Item,
+    flyerUrl: string,
+    period: { valid_from: string | null; valid_to: string | null },
+  ): SiteItem => ({
     id: it.id,
     store: it.store,
     name: [it.brand, it.name].filter(Boolean).join(' '),
@@ -127,8 +142,13 @@ export function buildSiteData(today = jstDate()): SiteData {
       );
       for (const { ev } of dayEvents) {
         events[ev.id] = {
-          id: ev.id, type: ev.type, desc: ev.desc, dates: ev.dates, recurrence: ev.recurrence,
-          conditions: ev.conditions, store_closed: ev.store_closed ?? false,
+          id: ev.id,
+          type: ev.type,
+          desc: ev.desc,
+          dates: ev.dates,
+          recurrence: ev.recurrence,
+          conditions: ev.conditions,
+          store_closed: ev.store_closed ?? false,
         };
       }
       const active = Object.values(items).filter((it) => it.store === store && itemActiveOn(it, date));
@@ -153,7 +173,12 @@ export function buildSiteData(today = jstDate()): SiteData {
   }));
 
   const store_items = Object.fromEntries(
-    storeIds.map((s) => [s, Object.values(items).filter((it) => it.store === s).map((it) => it.id)]),
+    storeIds.map((s) => [
+      s,
+      Object.values(items)
+        .filter((it) => it.store === s)
+        .map((it) => it.id),
+    ]),
   ) as Record<StoreId, string[]>;
 
   const data: SiteData = {

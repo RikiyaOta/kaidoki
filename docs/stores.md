@@ -23,12 +23,12 @@ local/stores/
 import type { FlyerSource, StoreInfo } from '../../src/fetch/types.ts';
 
 export const info: StoreInfo = {
-  id: 'store-a',            // 英小文字・数字・ハイフン。data/ のディレクトリ名とサイトの URL（/stores/<id>/）になる
-  name: '○○ ○○店',         // 正式な名前。抽出のプロンプトとサイトに出る
-  short: '○○',             // 短い名前
-  theme: 'green',           // green / orange / blue（サイトの配色）
-  flyer_page: 'https://…',  // サイトの「元のチラシを見る」のリンク先
-  order: 1,                 // サイトでの並び順
+  id: 'store-a', // 英小文字・数字・ハイフン。data/ のディレクトリ名とサイトの URL（/stores/<id>/）になる
+  name: '○○ ○○店', // 正式な名前。抽出のプロンプトとサイトに出る
+  short: '○○', // 短い名前
+  theme: 'green', // green / orange / blue（サイトの配色）
+  flyer_page: 'https://…', // サイトの「元のチラシを見る」のリンク先
+  order: 1, // サイトでの並び順
 };
 
 /** チラシページを見て、今出ているチラシを返す（保存はしない） */

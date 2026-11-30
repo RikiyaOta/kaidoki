@@ -11,16 +11,22 @@ const price = priceView(item);
 const meta = metaLine(item);
 const bs = badges(item, viewDate, today);
 ---
+
 <button type="button" class="item" data-item={item.id} data-category={item.category} data-name={item.name}>
   <span class="item-body">
     <span class="item-name">{item.name}</span>
     <span class="item-meta">
       {meta && <span class="item-meta-text">{meta}</span>}
-      {bs.map((b) => <span class={`badge badge-${b.kind}`}>{b.label}</span>)}
+      {bs.map((b) => (
+        <span class={`badge badge-${b.kind}`}>{b.label}</span>
+      ))}
     </span>
   </span>
   <span class="item-price">
-    <span class="item-price-main"><b>{price.main}</b>{price.unit && <span>{price.unit}</span>}</span>
+    <span class="item-price-main">
+      <b>{price.main}</b>
+      {price.unit && <span>{price.unit}</span>}
+    </span>
     {price.sub && <span class="item-price-sub">{price.sub}</span>}
   </span>
 </button>

@@ -86,7 +86,11 @@ export interface PriceView {
 
 export function priceView(item: SiteItem): PriceView {
   if (item.price_tax_incl !== null) {
-    return { main: item.price_tax_incl.toLocaleString('ja-JP'), unit: '円', sub: item.price !== null ? `本体${item.price.toLocaleString('ja-JP')}円` : '税込' };
+    return {
+      main: item.price_tax_incl.toLocaleString('ja-JP'),
+      unit: '円',
+      sub: item.price !== null ? `本体${item.price.toLocaleString('ja-JP')}円` : '税込',
+    };
   }
   if (item.price !== null) {
     return { main: item.price.toLocaleString('ja-JP'), unit: '円', sub: item.price_text ?? '税抜' };
@@ -102,7 +106,20 @@ export function metaLine(item: SiteItem): string {
   return [item.origin, item.spec, item.size].filter(Boolean).join('・');
 }
 
-export const CATEGORIES = ['野菜', '果物', '肉', '魚', '日配', '惣菜', 'パン', '加工食品', '飲料', '酒', '日用品', 'その他'];
+export const CATEGORIES = [
+  '野菜',
+  '果物',
+  '肉',
+  '魚',
+  '日配',
+  '惣菜',
+  'パン',
+  '加工食品',
+  '飲料',
+  '酒',
+  '日用品',
+  'その他',
+];
 
 /** 詳細シート用に、クライアントへ渡す最小限の商品データ */
 export function detailPayload(item: SiteItem, today: string) {
@@ -115,7 +132,10 @@ export function detailPayload(item: SiteItem, today: string) {
     price: priceView(item),
     badges: badges(item, today, today).filter((b) => b.kind !== 'hot'),
     hot: item.tags.find((t) => HOT_TAGS.includes(t)) ?? null,
-    dates: item.valid_dates.length === 1 ? `${jpDate(item.valid_dates[0])}（${wd(item.valid_dates[0])}）のみ` : period(item.valid_dates[0] ?? null, item.valid_dates.at(-1) ?? null),
+    dates:
+      item.valid_dates.length === 1
+        ? `${jpDate(item.valid_dates[0])}（${wd(item.valid_dates[0])}）のみ`
+        : period(item.valid_dates[0] ?? null, item.valid_dates.at(-1) ?? null),
     time_window: item.time_window,
     limit: item.limit,
     conditions: item.conditions,

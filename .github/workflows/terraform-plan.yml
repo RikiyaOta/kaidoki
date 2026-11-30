@@ -85,7 +85,7 @@ jobs:
       - name: terraform init
         if: steps.files.outputs.has_tf == 'true'
         env:
-          TF_IN_AUTOMATION: "1"
+          TF_IN_AUTOMATION: '1'
           AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           AWS_ENDPOINT_URL_S3: https://${{ vars.CLOUDFLARE_ACCOUNT_ID }}.r2.cloudflarestorage.com
@@ -95,7 +95,7 @@ jobs:
         id: plan
         if: steps.files.outputs.has_tf == 'true'
         env:
-          TF_IN_AUTOMATION: "1"
+          TF_IN_AUTOMATION: '1'
           AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           AWS_ENDPOINT_URL_S3: https://${{ vars.CLOUDFLARE_ACCOUNT_ID }}.r2.cloudflarestorage.com

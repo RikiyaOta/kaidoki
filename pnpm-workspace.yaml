@@ -6,8 +6,8 @@ minimumReleaseAge: 4320
 
 # インストール時にスクリプトを動かしてよい依存（ほかは動かさない）
 allowBuilds:
-  esbuild: true  # astro が使う。ネイティブバイナリを置く
-  workerd: true  # wrangler が使う。ネイティブバイナリを置く
+  esbuild: true # astro が使う。ネイティブバイナリを置く
+  workerd: true # wrangler が使う。ネイティブバイナリを置く
 
 # pnpm add でバージョンを固定で書く（^ を付けない）
 savePrefix: ''

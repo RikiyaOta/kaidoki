@@ -20,15 +20,17 @@
 
 platform が Environment `production`（使えるブランチは main だけ）に書き込む。このリポジトリでは手で登録しない。
 
-| 種類     | 名前                                          | 中身                                                                                                                                                        |
-| -------- | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Secret   | `CLOUDFLARE_API_TOKEN`                        | kaidoki-ci トークン（Access: Apps Write、Workers Scripts Write、Workers R2 Storage Write、`rikiyaota.kyoto` の Zone Read・DNS Write・Workers Routes Write） |
-| Secret   | `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` | `kaidoki-tfstate` だけを読み書きできる R2 キー                                                                                                              |
-| Variable | `CLOUDFLARE_ACCOUNT_ID`                       | アカウント ID                                                                                                                                               |
-| Variable | `ACCESS_OWNER_POLICY_ID`                      | 共有の Access ポリシー「オーナーのみ」の ID                                                                                                                 |
+| 種類     | 名前                                                        | 中身                                                                                                                                                               |
+| -------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Secret   | `TERRAFORM_CLOUDFLARE_API_TOKEN`                            | kaidoki-terraform トークン（Access: Apps Write、Workers Scripts Write、Workers R2 Storage Write、`rikiyaota.kyoto` の Zone Read・DNS Write・Workers Routes Write） |
+| Secret   | `TFSTATE_R2_ACCESS_KEY_ID` / `TFSTATE_R2_SECRET_ACCESS_KEY` | `kaidoki-tfstate` だけを読み書きできる R2 キー                                                                                                                     |
+| Variable | `CLOUDFLARE_ACCOUNT_ID`                                     | アカウント ID                                                                                                                                                      |
+| Variable | `ACCESS_OWNER_POLICY_ID`                                    | 共有の Access ポリシー「オーナーのみ」の ID                                                                                                                        |
 
+- Secret の名前は platform の決まり（`<用途>_<サービス>_<種類>`）。ワークフローで、ツールが読む環境変数（`CLOUDFLARE_API_TOKEN`、`AWS_ACCESS_KEY_ID` など）に読み替える
+- `deploy.yml` も今は Terraform 用のトークンを使っている（暫定）。deploy 用のトークンを platform で分けたら差し替える
 - トークンは無期限。作り直すときは platform の `token_rotation` を上げる
-- kaidoki-ci トークンは `Access: Apps Write` だけなので、共有ポリシー（許可するメールアドレス）は書き換えられない
+- kaidoki-terraform トークンは `Access: Apps Write` だけなので、共有ポリシー（許可するメールアドレス）は書き換えられない
 - Mac mini には Cloudflare のトークンを置かない。置くのは `kaidoki-data` だけに届く R2 キー（[operations.md](operations.md#r2-キー)）
 
 ## GitHub Actions

@@ -1,7 +1,7 @@
 # サイトをビルドして Cloudflare Workers にデプロイする。
 # - Mac mini が R2（kaidoki-data）に置いた site-data.json を取りに行き、Astro でビルドして wrangler deploy する
 # - Mac mini のパイプライン（0:05 / 7:00 / 18:00）の少しあとに定期実行する。main への push（サイトのコード）でも動く
-# - 鍵は Environment production（main だけ。platform が書き込む）
+# - 鍵は Environment production（main だけ。platform が書き込む）。deploy 用の鍵だけを使い、Terraform 用の鍵は使わない
 # 公開リポジトリなので、ログに site-data.json の中身を出さない。artifact にも残さない（誰でもダウンロードできるため）。
 name: deploy
 
@@ -36,8 +36,6 @@ jobs:
     permissions:
       contents: read
     env:
-      # 暫定で Terraform 用のトークンを使う。deploy 用のトークン（DEPLOY_CLOUDFLARE_API_TOKEN）を platform で分けたら差し替える
-      CLOUDFLARE_API_TOKEN: ${{ secrets.TERRAFORM_CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
       WRANGLER_SEND_METRICS: 'false'
       ASTRO_TELEMETRY_DISABLED: '1'
@@ -54,14 +52,26 @@ jobs:
       - name: 依存を入れる
         run: pnpm install --frozen-lockfile
 
+      # kaidoki-data を読むだけの R2 キーで、S3 API から取る（Cloudflare の API トークンは使わない）。
+      # キーはコマンドライン引数に出さず、標準入力から curl の設定として渡す
       - name: R2 からサイト用データを取る
+        env:
+          R2_ACCESS_KEY_ID: ${{ secrets.DEPLOY_R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.DEPLOY_R2_SECRET_ACCESS_KEY }}
         run: |
           mkdir -p data/site
-          pnpm exec wrangler r2 object get kaidoki-data/site-data.json --remote --file data/site/site-data.json > /dev/null
+          printf 'user = "%s:%s"\n' "$R2_ACCESS_KEY_ID" "$R2_SECRET_ACCESS_KEY" |
+            curl --config - --fail --silent --show-error --proto '=https' \
+              --aws-sigv4 'aws:amz:auto:s3' \
+              --output data/site/site-data.json \
+              "https://${CLOUDFLARE_ACCOUNT_ID}.r2.cloudflarestorage.com/kaidoki-data/site-data.json"
           echo "site-data.json: $(wc -c < data/site/site-data.json) バイト"
 
       - name: ビルド
         run: pnpm run --silent site:build
 
+      # deploy 用のトークン（Workers Scripts Write だけ）。依存のインストールやビルドには渡さない
       - name: デプロイ
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.DEPLOY_CLOUDFLARE_API_TOKEN }}
         run: pnpm exec wrangler deploy

@@ -2,4 +2,5 @@
 CRON_TZ=Asia/Tokyo
 # 0:05 は日付が変わった直後にサイトを作り直す（「今日」「明日」の表示を正しく保つ）
 5 0 * * * bash "$KAIDOKI_ROOT/scripts/pipeline.sh"
-0 7,18 * * * bash "$KAIDOKI_ROOT/scripts/pipeline.sh"
+# 6:00〜22:00 は毎時。新しいチラシがなければ Claude は呼ばないので、回数を増やしても負担は小さい
+0 6-22 * * * bash "$KAIDOKI_ROOT/scripts/pipeline.sh"

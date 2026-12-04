@@ -10,14 +10,14 @@ Mac mini（ホスト）
 │   └─ r2.json   … R2 キー（kaidoki-data のオブジェクトだけ。chmod 600）
 ├─ LaunchAgent com.kaidoki.up … ログイン時に `mise run up` を1回実行するだけ
 └─ colima プロファイル kaidoki（専用 VM。他プロジェクトの VM とは別）
-   ├─ scheduler     常駐。supercronic で 0:05 / 7:00 / 18:00 に scripts/pipeline.sh
+   ├─ scheduler     常駐。supercronic で 0:05 と 6:00〜22:00 の毎時に scripts/pipeline.sh
    ├─ egress-proxy  常駐。claude コンテナの通信を api.anthropic.com だけに絞る
    ├─ fetcher       ジョブ。チラシ取得・検証・データ整形（外部通信あり、秘密情報なし）
    ├─ claude        ジョブ。チラシの読み取り・好み判定（Read ツールのみ、internal 網のみ）
    └─ uploader      ジョブ。site-data.json を R2（kaidoki-data）に置く（R2 キーだけ持つ）
 
 Cloudflare R2: kaidoki-data/site-data.json
-   ▲ Mac mini が置く        │ GitHub Actions が取りに来る（0:20 / 7:30 / 18:30）
+   ▲ Mac mini が置く        │ GitHub Actions が取りに来る（0:20 と 6:20〜22:20 の毎時）
                             ▼
 GitHub Actions（deploy.yml）… Astro でビルド → wrangler deploy → https://kaidoki.rikiyaota.kyoto
 ```

@@ -3,7 +3,7 @@
 近所のスーパーのチラシを毎日読み取り、わが家の好みに合うお買い得をまとめた非公開サイトを作るシステム。
 
 - チラシの取得と読み取りは、自宅の Mac mini の **kaidoki 専用 colima VM** の中で、docker compose で動く
-- 1日3回（0:05・7:00・18:00）VM 内の scheduler がチラシを確認し、新しいチラシだけ `claude -p` で読み取る
+- 0:05 と、6:00〜22:00 の毎時にVM 内の scheduler がチラシを確認し、新しいチラシだけ `claude -p` で読み取る
 - 好み（`preferences.md`）に合う商品を選び、サイト用のデータ（`site-data.json`）を Cloudflare R2 に置く
 - GitHub Actions がそのデータでサイトをビルドし、Cloudflare Workers にデプロイする（https://kaidoki.rikiyaota.kyoto 、Cloudflare Access でオーナーだけ閲覧可）
 

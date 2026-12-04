@@ -4,13 +4,13 @@
 
 ## 何をどこで管理しているか
 
-| 何を                                                                                                    | どこで                                                         | いつ                                                   |
-| ------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- | ------------------------------------------------------ |
-| リポジトリ設定・ブランチ保護・Environment `production`・tfstate 用バケット `kaidoki-tfstate`・CI 用の鍵 | platform リポジトリ（`kaidoki_github` / `kaidoki_cloudflare`） | platform の PR                                         |
-| Access で許可するメールアドレス（共有ポリシー「オーナーのみ」）                                         | platform リポジトリ（`access.tf`）                             | platform の PR                                         |
-| サイト用データのバケット `kaidoki-data`、Access アプリケーション、独自ドメイン                          | このリポジトリの `infra/terraform/`                            | PR で `/plan` → main にマージで apply                  |
-| Worker 本体（静的ファイル＝サイトの中身）                                                               | `wrangler.jsonc`、`.github/workflows/deploy.yml`               | 1日3回の定期実行と、サイトのコードを main に入れたとき |
-| `site-data.json`（サイトのデータ）                                                                      | Mac mini のパイプライン（`uploader`）                          | 0:05 / 7:00 / 18:00                                    |
+| 何を                                                                                                    | どこで                                                         | いつ                                                                      |
+| ------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| リポジトリ設定・ブランチ保護・Environment `production`・tfstate 用バケット `kaidoki-tfstate`・CI 用の鍵 | platform リポジトリ（`kaidoki_github` / `kaidoki_cloudflare`） | platform の PR                                                            |
+| Access で許可するメールアドレス（共有ポリシー「オーナーのみ」）                                         | platform リポジトリ（`access.tf`）                             | platform の PR                                                            |
+| サイト用データのバケット `kaidoki-data`、Access アプリケーション、独自ドメイン                          | このリポジトリの `infra/terraform/`                            | PR で `/plan` → main にマージで apply                                     |
+| Worker 本体（静的ファイル＝サイトの中身）                                                               | `wrangler.jsonc`、`.github/workflows/deploy.yml`               | 毎時の定期実行（0:20、6:20〜22:20）と、サイトのコードを main に入れたとき |
+| `site-data.json`（サイトのデータ）                                                                      | Mac mini のパイプライン（`uploader`）                          | 0:05、6:00〜22:00 の毎時                                                  |
 
 - Terraform は Worker 本体に触らない。wrangler は独自ドメインに触らない（`wrangler.jsonc` に routes を書かない）
 - `workers.dev` の URL とプレビュー URL は無効（`workers_dev: false`、`preview_urls: false`）。Access で守られていない入口を作らないため
@@ -37,12 +37,12 @@ platform が Environment `production`（使えるブランチは main だけ）�
 
 ## GitHub Actions
 
-| ワークフロー          | いつ                                                                 | 何を                                                                                        |
-| --------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `terraform-plan.yml`  | PR にオーナーが `/plan` とコメントしたとき                           | PR のコードで `terraform plan` し、結果を PR にコメント（platform と同じ仕組み）            |
-| `terraform-apply.yml` | `infra/terraform/` の変更が main に入ったとき、手動                  | `terraform apply`                                                                           |
-| `deploy.yml`          | 0:20 / 7:30 / 18:30（JST）、サイトのコードが main に入ったとき、手動 | R2 から `site-data.json` を取り（S3 API）、Astro でビルドして `wrangler deploy`             |
-| `ci.yml`              | PR、main への push                                                   | 整形・型・テスト・サンプルでのサイトのビルド・Terraform の整形と検証・`actions.lock` の検証 |
+| ワークフロー          | いつ                                                                        | 何を                                                                                        |
+| --------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `terraform-plan.yml`  | PR にオーナーが `/plan` とコメントしたとき                                  | PR のコードで `terraform plan` し、結果を PR にコメント（platform と同じ仕組み）            |
+| `terraform-apply.yml` | `infra/terraform/` の変更が main に入ったとき、手動                         | `terraform apply`                                                                           |
+| `deploy.yml`          | 0:20 と 6:20〜22:20 の毎時（JST）、サイトのコードが main に入ったとき、手動 | R2 から `site-data.json` を取り（S3 API）、Astro でビルドして `wrangler deploy`             |
+| `ci.yml`              | PR、main への push                                                          | 整形・型・テスト・サンプルでのサイトのビルド・Terraform の整形と検証・`actions.lock` の検証 |
 
 - `/plan` は main にある `terraform-plan.yml` が動くので、PR でワークフローを書き換えても影響しない。フォークの PR は plan しない
 - platform と違い、plan にも apply と同じトークンを使う（読み取り専用のトークンを分けていない）。`/plan` の前に、PR の差分に `data "external"`・`local-exec`・`http` data source や、provider の追加がないかを確認する

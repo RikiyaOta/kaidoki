@@ -1,6 +1,6 @@
 # サイトをビルドして Cloudflare Workers にデプロイする。
 # - Mac mini が R2（kaidoki-data）に置いた site-data.json を取りに行き、Astro でビルドして wrangler deploy する
-# - Mac mini のパイプライン（0:05 / 7:00 / 18:00）の少しあとに定期実行する。main への push（サイトのコード）でも動く
+# - Mac mini のパイプライン（0:05、6:00〜22:00 の毎時）の20分あとに定期実行する。main への push（サイトのコード）でも動く
 # - 鍵は Environment production（main だけ。platform が書き込む）。deploy 用の鍵だけを使い、Terraform 用の鍵は使わない
 # 公開リポジトリなので、ログに site-data.json の中身を出さない。artifact にも残さない（誰でもダウンロードできるため）。
 name: deploy
@@ -9,8 +9,7 @@ on:
   schedule:
     # GitHub の cron は UTC。数分〜数十分遅れることがある
     - cron: '20 15 * * *' # 0:20 JST
-    - cron: '30 22 * * *' # 7:30 JST
-    - cron: '30 9 * * *' # 18:30 JST
+    - cron: '20 21-23,0-13 * * *' # 6:20〜22:20 JST の毎時
   push:
     branches: [main]
     paths:

@@ -48,7 +48,7 @@ platform が Environment `production`（使えるブランチは main だけ）�
 - platform と違い、plan にも apply と同じトークンを使う（読み取り専用のトークンを分けていない）。`/plan` の前に、PR の差分に `data "external"`・`local-exec`・`http` data source や、provider の追加がないかを確認する
 - `deploy.yml` は、`site-data.json` の中身をログに出さない。artifact にも残さない（公開リポジトリの artifact は誰でもダウンロードできる）
 - 公開リポジトリの定期実行は、リポジトリに60日間動きがないと GitHub が止める。止まったら Actions の画面から有効にし直す
-- `.github/` の変更は、AI 用の GitHub App では push できない（Workflows の権限を付けていない）。コミットまでにして、push は本人が行う
+- `.github/workflows/` の変更は、公式の Claude GitHub App 経由（web 版の Claude Code など）なら AI が push できる。自作の AI 用 App では push できない（Workflows の権限を付けていない）ので、コミットまでにして、push は本人が行う
 - アクションのバージョンは、`uses:` にはタグで書き、コミットは `.github/workflows/actions.lock` で固定する（[workflow lockfiles](https://docs.github.com/en/actions/concepts/security/workflow-dependency-lockfiles)）。
   ロックファイルがあると、Actions は記録したコミットだけを動かす。`uses:` を足したり変えたりしたら `gh actions-lock` で作り直す（手で編集しない）。
   拡張は `gh extension install github/gh-actions-lock --pin <版>` で入れる。CI の `actions-lock` ジョブが食い違いを検出する

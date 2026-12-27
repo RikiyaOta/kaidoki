@@ -36,7 +36,7 @@
 - 依存は pnpm で管理する（npm は使わない）。公開から3日たっていないバージョンは入れない（`pnpm-workspace.yaml` の `minimumReleaseAge`、`mise.toml` の `minimum_release_age`）。
   インストール時のスクリプトは `allowBuilds` に書いたものだけ動く。
 - **`terraform apply` は、削除か作り直しがあると何も変えずに止まる。** 意図どおりなら、オーナーが `terraform-apply.yml` を手動で実行し、`allow_destroy` にチェックを付ける。AI は `allow_destroy` を使わず、止まった理由と対象のリソースを本人に伝える。
-- `.github/` の変更は AI 用の GitHub App では push できない。コミットまでにして、push は本人に頼む。
+- `.github/workflows/` を push できるかは、動かし方で変わる。公式の Claude GitHub App 経由（web 版の Claude Code など）なら push できるので、自分で push して PR を作る。自作の AI 用 App は Workflows 権限がなく拒否されるので、変更はコミットまでにして、push は本人に依頼する。`gh actions-lock` を実行できない環境では、`actions.lock` を手で書き換えずに、本人に実行を頼む。
 - アクションはコミットハッシュを直接書かず、`uses:` にタグを書いて `gh actions-lock` で `.github/workflows/actions.lock` を作り直す（`docs/infra.md`）。
 - サイト: `site/`（Astro）。データは `data/site/site-data.json` だけを読む。UI の見た目は `docs/design/*.dc.html`（Claude Design のカンプ）が正。
 - 国産ルールは `src/validate/validate.ts` の `passesDomesticRule`。LLM の判定に任せず、必ずコードで通す。

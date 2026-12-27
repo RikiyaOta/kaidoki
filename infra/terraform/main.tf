@@ -16,6 +16,11 @@ resource "cloudflare_r2_bucket" "data" {
   name          = "kaidoki-data"
   jurisdiction  = "default"
   storage_class = "Standard"
+
+  # データは作り直せるが、うっかり消すとサイトの更新が止まるので、削除を含む plan を失敗させる
+  lifecycle {
+    prevent_destroy = true
+  }
 }
 
 resource "cloudflare_zero_trust_access_application" "site" {

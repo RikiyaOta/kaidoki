@@ -35,6 +35,7 @@
 - 確認: `pnpm test`（node --test）と `pnpm check`（tsc）。整形は `pnpm fmt`（oxfmt。PR の CI で `pnpm fmt:check` が走る）。店のアダプタのテストは `pnpm test:local`（`local/` がある Mac mini だけ）。
 - 依存は pnpm で管理する（npm は使わない）。公開から3日たっていないバージョンは入れない（`pnpm-workspace.yaml` の `minimumReleaseAge`、`mise.toml` の `minimum_release_age`）。
   インストール時のスクリプトは `allowBuilds` に書いたものだけ動く。
+- **`terraform apply` は、削除か作り直しがあると何も変えずに止まる。** 意図どおりなら、オーナーが `terraform-apply.yml` を手動で実行し、`allow_destroy` にチェックを付ける。AI は `allow_destroy` を使わず、止まった理由と対象のリソースを本人に伝える。
 - `.github/` の変更は AI 用の GitHub App では push できない。コミットまでにして、push は本人に頼む。
 - アクションはコミットハッシュを直接書かず、`uses:` にタグを書いて `gh actions-lock` で `.github/workflows/actions.lock` を作り直す（`docs/infra.md`）。
 - サイト: `site/`（Astro）。データは `data/site/site-data.json` だけを読む。UI の見た目は `docs/design/*.dc.html`（Claude Design のカンプ）が正。

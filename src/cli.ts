@@ -80,6 +80,12 @@ const commands: Record<string, (args: string[]) => Promise<number>> = {
     return compareCommand(a);
   },
 
+  /** 過去の日の商品一覧で、好み判定のモデルを比べる（OpenRouter。API キーは標準入力から） */
+  async 'compare-match'(a) {
+    const { compareMatchCommand } = await import('./compare/compare-match.ts');
+    return compareMatchCommand(a);
+  },
+
   async help() {
     console.log(`usage: node src/cli.ts <command>
   discover [store...]   チラシページを確認（保存しない）
@@ -91,7 +97,8 @@ const commands: Record<string, (args: string[]) => Promise<number>> = {
   site-data             サイト用データを生成
   upload                サイト用データを R2 に置く
   ai-cost               今の Claude の使用量を API 料金に換算
-  compare [options]     モデルを比べる（docs/compare.md）`);
+  compare [options]     チラシを読むモデルを比べる（docs/compare.md）
+  compare-match [options]  好み判定のモデルを比べる（docs/compare.md）`);
     return 0;
   },
 };

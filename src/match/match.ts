@@ -4,7 +4,7 @@ import { addDays, dataPath, jstDate, log, readJson, writeJson } from '../lib/uti
 import { STORES, storeInfo } from '../fetch/stores.ts';
 import { eventActiveOn, flyerEventsOn, loadExtracted, recurringEventsOn } from '../data/store.ts';
 import { claudeSchemaJson, passesDomesticRule, schemaErrors } from '../validate/validate.ts';
-import { parseClaudeOutput, type Item } from '../extract/extract.ts';
+import { parseClaudeOutput, type ExtractedFlyer, type Item } from '../extract/extract.ts';
 
 export const HORIZON_DAYS = 7;
 
@@ -31,9 +31,9 @@ function horizon(today: string): string[] {
 }
 
 /** 判定対象: 期間内に有効で、国産ルールを通る商品 */
-export function candidateItems(today: string): Item[] {
+export function candidateItems(today: string, flyers: ExtractedFlyer[] = loadExtracted()): Item[] {
   const dates = new Set(horizon(today));
-  return loadExtracted()
+  return flyers
     .flatMap((f) => f.items)
     .filter((it) => it.valid_dates.some((d) => dates.has(d)))
     .filter(passesDomesticRule);
@@ -63,16 +63,14 @@ function itemLine(it: Item): string {
   ].join(' | ');
 }
 
-/**
- * 好み判定ジョブを用意する。入力（商品・好み・日付）が前回と同じなら用意しない。
- * 戻り値はジョブ名（不要なら null）。
- */
-export function prepareMatch(opts: { today?: string; force?: boolean } = {}): string | null {
-  const today = opts.today ?? jstDate();
+/** 好み判定の入力（プロンプト）を作る。flyers を渡せば、過去の日の入力も作り直せる */
+export function buildMatchInput(
+  today: string,
+  flyers: ExtractedFlyer[] = loadExtracted(),
+): { prompt: string; dates: string[]; items: Item[]; events: string[]; preferences: string } {
   const dates = horizon(today);
-  const items = candidateItems(today);
+  const items = candidateItems(today, flyers);
   const preferences = fs.readFileSync(path.resolve('preferences.md'), 'utf8');
-  const flyers = loadExtracted();
   const events = flyers.flatMap((f) =>
     f.events
       .filter((ev) => dates.some((d) => eventActiveOn(ev, d, f.flyer)))
@@ -97,6 +95,23 @@ export function prepareMatch(opts: { today?: string; force?: boolean } = {}): st
       `- ${w.short}: ${w.desc}（${w.dates.map((d) => d.slice(5)).join(',')}）${w.conditions ? ' ' + w.conditions : ''}`,
     );
   }
+  const tpl = fs.readFileSync(new URL('../../prompts/match.md', import.meta.url), 'utf8');
+  const prompt = tpl
+    .replace('{{preferences}}', preferences)
+    .replace('{{dates}}', `${dates[0]} 〜 ${dates[dates.length - 1]}`)
+    .replace('{{today}}', today)
+    .replace('{{items}}', items.map(itemLine).join('\n') || '（なし）')
+    .replace('{{events}}', events.join('\n') || '（なし）');
+  return { prompt, dates, items, events, preferences };
+}
+
+/**
+ * 好み判定ジョブを用意する。入力（商品・好み・日付）が前回と同じなら用意しない。
+ * 戻り値はジョブ名（不要なら null）。
+ */
+export function prepareMatch(opts: { today?: string; force?: boolean } = {}): string | null {
+  const today = opts.today ?? jstDate();
+  const { prompt, dates, items, preferences } = buildMatchInput(today);
 
   const inputHash = `${today}:${items.map((i) => i.id).join(',')}:${hashText(preferences)}`;
   const prev = readJson<MatchResult | null>(latestMatchPath(), null);
@@ -108,14 +123,6 @@ export function prepareMatch(opts: { today?: string; force?: boolean } = {}): st
     log('match: 対象の商品がありません');
   }
 
-  const tpl = fs.readFileSync(new URL('../../prompts/match.md', import.meta.url), 'utf8');
-  const prompt = tpl
-    .replace('{{preferences}}', preferences)
-    .replace('{{dates}}', `${dates[0]} 〜 ${dates[dates.length - 1]}`)
-    .replace('{{today}}', today)
-    .replace('{{items}}', items.map(itemLine).join('\n') || '（なし）')
-    .replace('{{events}}', events.join('\n') || '（なし）');
-
   const job = `match--${today}`;
   const dir = dataPath('claude-in', job);
   fs.mkdirSync(dir, { recursive: true });
@@ -125,21 +132,18 @@ export function prepareMatch(opts: { today?: string; force?: boolean } = {}): st
   return job;
 }
 
-export function ingestMatch(job: string): MatchResult {
-  const dir = dataPath('claude-in', job);
-  const meta = readJson<{ today: string; dates: string[]; input_hash: string }>(
-    path.join(dir, 'meta.json'),
-    null as never,
-  );
-  const out = parseClaudeOutput(fs.readFileSync(dataPath('claude-out', `${job}.json`), 'utf8')) as {
-    recommendations: Recommendation[];
-    headlines: { date: string; text: string }[];
-  };
-  const errors = schemaErrors('match-output', out);
-  if (errors.length) throw new Error(`スキーマ違反 ${job}: ${errors.slice(0, 10).join(' / ')}`);
+/** モデルの出力を検証して保存用の形にする（保存はしない）。使えない出力なら例外 */
+export function toMatchResult(
+  output: unknown,
+  meta: { today: string; dates: string[]; input_hash: string },
+  items: Item[],
+): MatchResult {
+  const errors = schemaErrors('match-output', output);
+  if (errors.length) throw new Error(`スキーマ違反: ${errors.slice(0, 10).join(' / ')}`);
+  const out = output as { recommendations: Recommendation[]; headlines: { date: string; text: string }[] };
 
   // 存在しない ID・国産ルール違反・低スコアはここで落とす（LLM の出力を鵜呑みにしない）
-  const valid = new Map(candidateItems(meta.today).map((i) => [i.id, i]));
+  const valid = new Map(items.map((i) => [i.id, i]));
   const now = new Date().toISOString();
   const recs = out.recommendations
     .filter((r) => {
@@ -151,7 +155,7 @@ export function ingestMatch(job: string): MatchResult {
     })
     .map((r) => ({ ...r, generated_at: now }));
 
-  const result: MatchResult = {
+  return {
     generated_at: now,
     date: meta.today,
     dates: meta.dates,
@@ -159,10 +163,24 @@ export function ingestMatch(job: string): MatchResult {
     recommendations: recs,
     headlines: out.headlines.filter((h) => meta.dates.includes(h.date)),
   };
+}
+
+export function ingestMatch(job: string): MatchResult {
+  const dir = dataPath('claude-in', job);
+  const meta = readJson<{ today: string; dates: string[]; input_hash: string }>(
+    path.join(dir, 'meta.json'),
+    null as never,
+  );
+  const items = candidateItems(meta.today);
+  const result = toMatchResult(
+    parseClaudeOutput(fs.readFileSync(dataPath('claude-out', `${job}.json`), 'utf8')),
+    meta,
+    items,
+  );
   writeJson(matchPath(meta.today), result);
   writeJson(latestMatchPath(), result);
   fs.rmSync(dir, { recursive: true, force: true });
-  log(`match ${job}: おすすめ ${recs.length} 件 / 候補 ${valid.size} 件`);
+  log(`match ${job}: おすすめ ${result.recommendations.length} 件 / 候補 ${items.length} 件`);
   return result;
 }
 

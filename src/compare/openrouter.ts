@@ -57,6 +57,12 @@ export class ChatError extends Error {
   }
 }
 
+/** 数値の範囲指定は、受け付けない提供元があるので外す（範囲は受け取った後の検証で確かめる） */
+const portable = (schema: object): object =>
+  JSON.parse(JSON.stringify(schema), (k, v: unknown) =>
+    (k === 'minimum' || k === 'maximum') && typeof v === 'number' ? undefined : v,
+  ) as object;
+
 export async function chat(
   key: string,
   model: ModelInfo,
@@ -71,7 +77,7 @@ export async function chat(
       model: model.id,
       messages: [{ role: 'user', content }],
       max_tokens: maxTokens,
-      response_format: { type: 'json_schema', json_schema: { name: 'output', strict: true, schema } },
+      response_format: { type: 'json_schema', json_schema: { name: 'output', strict: true, schema: portable(schema) } },
       // スキーマ指定に対応し、入力を学習に使わない提供元だけに送る
       provider: { require_parameters: true, data_collection: 'deny' },
       // 長い出力は数分かかるので、接続が切れないようにストリームで受け取る

@@ -50,6 +50,10 @@ run = "bash scripts/compare.sh ai-cost"
 description = "同じチラシを複数の AI に読ませて、精度と費用を比べる（docs/compare.md）"
 run = "bash scripts/compare.sh compare"
 
+[tasks."compare:match"]
+description = "好み判定を複数の AI にさせて、名前を隠した投票と費用で比べる（docs/compare.md）"
+run = "bash scripts/compare.sh compare-match"
+
 [tasks.install-autostart]
 description = "ログイン時に mise run up を実行する LaunchAgent を登録する"
 run = "bash scripts/install-autostart.sh"

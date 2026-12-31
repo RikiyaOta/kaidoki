@@ -81,6 +81,14 @@ export interface SiteData {
   store_items: Record<StoreId, string[]>;
 }
 
+/** その日・その店のおすすめ（サイトに出す上位）を選ぶ */
+export function pickTop<T extends { score: number | null; price_tax_incl: number | null }>(active: T[]): T[] {
+  return active
+    .filter((it) => (it.score ?? 0) >= 3)
+    .sort((a, b) => (b.score ?? 0) - (a.score ?? 0) || (a.price_tax_incl ?? 1e9) - (b.price_tax_incl ?? 1e9))
+    .slice(0, TOP_N);
+}
+
 export function buildSiteData(today = jstDate()): SiteData {
   const dates = Array.from({ length: HORIZON_DAYS }, (_, i) => addDays(today, i));
   const flyers = loadExtracted();
@@ -153,10 +161,7 @@ export function buildSiteData(today = jstDate()): SiteData {
         };
       }
       const active = Object.values(items).filter((it) => it.store === store && itemActiveOn(it, date));
-      const recs = active
-        .filter((it) => (it.score ?? 0) >= 3)
-        .sort((a, b) => (b.score ?? 0) - (a.score ?? 0) || (a.price_tax_incl ?? 1e9) - (b.price_tax_incl ?? 1e9))
-        .slice(0, TOP_N);
+      const recs = pickTop(active);
 
       const st: StoreStatus = closed ? 'closed' : current.length === 0 ? 'waiting' : recs.length === 0 ? 'empty' : 'ok';
       const cur = current[0]?.flyer;

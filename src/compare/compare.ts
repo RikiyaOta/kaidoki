@@ -7,7 +7,8 @@ import { dataPath, jstDate, log, readJson, writeJson } from '../lib/util.ts';
 import type { FlyerMeta } from '../fetch/fetch.ts';
 import { extractedPath, renderExtractPrompt, toExtracted, type ExtractedFlyer } from '../extract/extract.ts';
 import { claudeSchemaJson, type ExtractedItem } from '../validate/validate.ts';
-import { chat, ChatError, listModels, type ContentPart, type ModelInfo } from './openrouter.ts';
+import { listModels, type ContentPart, type ModelInfo } from './openrouter.ts';
+import { Budget, callModel, modelFile, parseLimits, readKey, resolveModels, splitModels } from './runner.ts';
 import { scoreItems, type Score } from './score.ts';
 import { usd } from './cost.ts';
 
@@ -33,8 +34,7 @@ interface Run {
   items: ExtractedItem[];
 }
 
-const runPath = (model: string, flyerId: string) =>
-  dataPath('compare', 'runs', model.replace(/[^\w.-]/g, '_'), `${flyerId}.json`);
+const runPath = (model: string, flyerId: string) => dataPath('compare', 'runs', modelFile(model), `${flyerId}.json`);
 const truthPath = (flyerId: string) => dataPath('compare', 'truth', `${flyerId}.json`);
 
 /** 抽出済みのチラシを、店が偏らないように新しい順で選ぶ */
@@ -99,64 +99,31 @@ async function buildContent(meta: FlyerMeta): Promise<{ content: ContentPart[]; 
   return { content, estTokens };
 }
 
-/** 送る前に、最悪の費用を足しても上限を超えないかを確かめる */
-class Budget {
-  spent = 0;
-  reserved = 0;
-  readonly max: number;
-  constructor(max: number) {
-    this.max = max;
-  }
-  reserve(worst: number): boolean {
-    if (this.spent + this.reserved + worst > this.max) return false;
-    this.reserved += worst;
-    return true;
-  }
-  settle(worst: number, actual: number): void {
-    this.reserved -= worst;
-    this.spent += actual;
-  }
-}
-
 async function runOne(key: string, model: ModelInfo, meta: FlyerMeta, budget: Budget): Promise<void> {
-  const label = `compare: ${model.id} ${meta.flyer_id}`;
   const { content, estTokens } = await buildContent(meta);
-  const maxTokens = Math.min(MAX_OUTPUT, model.max_output ?? MAX_OUTPUT);
-  const worst = estTokens * model.prompt + maxTokens * model.completion;
-  if (!budget.reserve(worst)) {
-    log(`${label} 予算の上限のため送らない（最大 ${usd(worst)}、使用済み ${usd(budget.spent)} / ${usd(budget.max)}）`);
-    return;
-  }
-  const start = Date.now();
-  let charged: number | null = null;
+  const r = await callModel(key, model, budget, {
+    label: `compare: ${model.id} ${meta.flyer_id}`,
+    content,
+    schema: JSON.parse(claudeSchemaJson('extract-output')) as object,
+    estTokens,
+    maxOutput: MAX_OUTPUT,
+    // 本番と同じ検証を通す。通らなければ、本番でも使えない
+    parse: (json) => toExtracted(meta, json).items,
+  });
+  if (!r) return;
+  const { usd, input_tokens, output_tokens, seconds } = r;
   const run: Run = {
     model: model.id,
     flyer_id: meta.flyer_id,
-    ok: false,
-    usd: 0,
-    input_tokens: 0,
-    output_tokens: 0,
-    seconds: 0,
-    items: [],
+    ok: r.ok,
+    ...(r.ok ? {} : { error: r.error }),
+    usd,
+    input_tokens,
+    output_tokens,
+    seconds,
+    items: r.ok ? r.value : [],
   };
-  try {
-    const r = await chat(key, model, content, JSON.parse(claudeSchemaJson('extract-output')) as object, maxTokens);
-    charged = run.usd = r.usd;
-    run.input_tokens = r.input_tokens;
-    run.output_tokens = r.output_tokens;
-    const json = r.text.trim().replace(/^```(?:json)?\s*|\s*```$/g, '');
-    // 本番と同じ検証を通す。通らなければ、本番でも使えない
-    run.items = toExtracted(meta, JSON.parse(json)).items;
-    run.ok = true;
-  } catch (e) {
-    if (e instanceof ChatError && e.usd !== null) charged = run.usd = e.usd;
-    run.error = e instanceof Error ? e.message : String(e);
-  }
-  run.seconds = Math.round((Date.now() - start) / 1000);
-  // 通信が切れたなどで費用が分からないときは、最大額を使ったものとして予算から引く
-  budget.settle(worst, charged ?? worst);
   writeJson(runPath(model.id, meta.flyer_id), run);
-  log(`${label} ${run.ok ? `商品 ${run.items.length} 件` : `失敗: ${run.error}`} ${usd(run.usd)} ${run.seconds}秒`);
 }
 
 const pct = (n: number, d: number) => (d === 0 ? '-' : `${Math.round((n / d) * 100)}%`);
@@ -243,12 +210,12 @@ export async function compareCommand(args: string[]): Promise<number> {
     return 0;
   }
 
-  const models = o.models.split(',').map((s) => s.trim());
-  const limit = Number(o.limit);
-  const maxUsd = Number(o['max-usd']);
-  if (!Number.isInteger(limit) || limit < 1) throw new Error('--limit は1以上の整数で指定する');
-  if (!(maxUsd > 0)) throw new Error('--max-usd は0より大きい数で指定する');
-  const flyers = pickFlyers(limit);
+  const models = splitModels(o.models);
+  const { limit, maxUsd } = parseLimits(o.limit, o['max-usd'], 'limit');
+  // 採点し直すときは、前に比べたチラシ（基準のファイルがあるもの）を全部使う
+  const flyers = o.report
+    ? pickFlyers(Infinity).filter((f) => fs.existsSync(truthPath(f.flyer_id)))
+    : pickFlyers(limit);
   if (flyers.length === 0) throw new Error('抽出済みのチラシがない（先に mise run pipeline を実行する）');
   // 基準は最初に一度だけコピーする。人が直した内容は上書きしない
   for (const f of flyers) {
@@ -259,15 +226,8 @@ export async function compareCommand(args: string[]): Promise<number> {
 
   let skipped = false;
   if (!o.report) {
-    const key = fs.readFileSync(0, 'utf8').trim();
-    if (!key) throw new Error('OPENROUTER_API_KEY が未登録（mise run secrets:set -- OPENROUTER_API_KEY）');
-    const known = await listModels();
-    const infos = models.map((id) => {
-      const m = known.get(id);
-      if (!m) throw new Error(`OpenRouter にないモデル: ${id}（mise run compare -- --list で確認）`);
-      if (!m.images) throw new Error(`画像を読めないモデル: ${id}`);
-      return m;
-    });
+    const key = readKey();
+    const infos = await resolveModels(models, true);
     const budget = new Budget(maxUsd);
     for (const f of flyers) {
       // 成功した結果は使い回し、同じ呼び出しに二度払わない

@@ -4,7 +4,7 @@
 
 ```
 Mac mini（ホスト）
-├─ キーチェーン（service: kaidoki）… CLAUDE_CODE_OAUTH_TOKEN
+├─ キーチェーン（service: kaidoki）… CLAUDE_CODE_OAUTH_TOKEN、OPENROUTER_API_KEY（任意。モデルの比較だけ）
 ├─ local/（gitignore）
 │   ├─ stores/   … 店のアダプタ（docs/stores.md）
 │   └─ r2.json   … R2 キー（kaidoki-data のオブジェクトだけ。chmod 600）
@@ -23,6 +23,7 @@ GitHub Actions（deploy.yml）… Astro でビルド → wrangler deploy → htt
 ```
 
 サイトのビルドとデプロイ、Cloudflare の設定は [infra.md](infra.md)。
+AI のモデルと費用の比較は [compare.md](compare.md)。
 
 ## Mac mini の準備（初回）
 

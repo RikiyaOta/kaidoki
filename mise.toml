@@ -42,6 +42,14 @@ run = "bash scripts/secrets-set.sh"
 description = "パイプラインを手動で1回実行する（scheduler と同じスクリプト）"
 run = "bash scripts/pipeline-now.sh"
 
+[tasks.ai-cost]
+description = "今の Claude の使用量を API 料金に換算して表示する（無料）"
+run = "bash scripts/compare.sh ai-cost"
+
+[tasks.compare]
+description = "同じチラシを複数の AI に読ませて、精度と費用を比べる（docs/compare.md）"
+run = "bash scripts/compare.sh compare"
+
 [tasks.install-autostart]
 description = "ログイン時に mise run up を実行する LaunchAgent を登録する"
 run = "bash scripts/install-autostart.sh"

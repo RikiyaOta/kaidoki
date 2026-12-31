@@ -54,9 +54,24 @@ function renderTemplate(tpl: string, vars: Record<string, string>): string {
   return tpl.replace(/\{\{(\w+)\}\}/g, (_, k: string) => vars[k] ?? '');
 }
 
+/** 抽出のプロンプト。画像の渡し方（image_intro と images）だけ、呼ぶ側で変えられる */
+export function renderExtractPrompt(
+  meta: FlyerMeta,
+  opts: { today: string; image_intro: string; images: string },
+): string {
+  const tpl = fs.readFileSync(new URL('../../prompts/extract.md', import.meta.url), 'utf8');
+  return renderTemplate(tpl, {
+    store_name: storeInfo(meta.store).name,
+    title: meta.title,
+    period_hint: meta.period_hint
+      ? `${meta.period_hint.from} 〜 ${meta.period_hint.to}`
+      : '不明（通年の掲示物の可能性）',
+    ...opts,
+  });
+}
+
 /** まだ抽出していないチラシごとに claude のジョブ（prompt.md と schema.json）を用意する */
 export function prepareExtract(): string[] {
-  const tpl = fs.readFileSync(new URL('../../prompts/extract.md', import.meta.url), 'utf8');
   const schema = claudeSchemaJson('extract-output');
   const jobs: string[] = [];
   const rawRoot = dataPath('raw');
@@ -74,13 +89,9 @@ export function prepareExtract(): string[] {
           return `- ${img.side}（全体 ${img.width}x${img.height}）: ${dir}/${img.file}${tiles ? '\n' + tiles : ''}`;
         })
         .join('\n');
-      const prompt = renderTemplate(tpl, {
-        store_name: storeInfo(store).name,
-        title: meta.title,
-        period_hint: meta.period_hint
-          ? `${meta.period_hint.from} 〜 ${meta.period_hint.to}`
-          : '不明（通年の掲示物の可能性）',
+      const prompt = renderExtractPrompt(meta, {
         today: jstDate(),
+        image_intro: 'Read ツールで、次の画像をすべて読んでください。',
         images,
       });
       const job = jobName(store, flyerId);
@@ -106,19 +117,17 @@ export function parseClaudeOutput(raw: string): unknown {
   return JSON.parse(text);
 }
 
-/** 抽出結果を検証し、ID を振って data/extracted に保存する */
-export function ingestExtract(job: string): ExtractedFlyer {
-  const [, store, flyerId] = job.split('--') as [string, StoreId, string];
-  const meta = readJson<FlyerMeta>(dataPath('raw', store, flyerId, 'flyer.json'), null as unknown as FlyerMeta);
-  const raw = fs.readFileSync(dataPath('claude-out', `${job}.json`), 'utf8');
-  const result = parseClaudeOutput(raw) as {
+/** モデルの出力を検証し、ID を振って保存用の形にする（保存はしない）。使えない出力なら例外 */
+export function toExtracted(meta: FlyerMeta, output: unknown): ExtractedFlyer {
+  const { store, flyer_id: flyerId } = meta;
+  const job = jobName(store, flyerId);
+  const errors = schemaErrors('extract-output', output);
+  if (errors.length) throw new Error(`スキーマ違反 ${job}: ${errors.slice(0, 10).join(' / ')}`);
+  const result = output as {
     flyer: { valid_from: string | null; valid_to: string | null; store_scope_note: string };
     items: ExtractedItem[];
     events: Omit<StoreEvent, 'id' | 'store' | 'flyer_id'>[];
   };
-
-  const errors = schemaErrors('extract-output', result);
-  if (errors.length) throw new Error(`スキーマ違反 ${job}: ${errors.slice(0, 10).join(' / ')}`);
 
   const period = {
     from: result.flyer.valid_from ?? meta.period_hint?.from ?? null,
@@ -149,7 +158,7 @@ export function ingestExtract(job: string): ExtractedFlyer {
     throw new Error(`不採用の商品が多すぎます ${job}: ${rejected.length}/${result.items.length}`);
   }
 
-  const doc: ExtractedFlyer = {
+  return {
     flyer: {
       store,
       flyer_id: flyerId,
@@ -167,9 +176,18 @@ export function ingestExtract(job: string): ExtractedFlyer {
     events: result.events.map((e, i) => ({ ...e, id: `${flyerId}-ev${i + 1}`, store, flyer_id: flyerId })),
     rejected,
   };
+}
+
+/** 抽出結果を検証し、data/extracted に保存する */
+export function ingestExtract(job: string): ExtractedFlyer {
+  const [, store, flyerId] = job.split('--') as [string, StoreId, string];
+  const meta = readJson<FlyerMeta>(dataPath('raw', store, flyerId, 'flyer.json'), null as unknown as FlyerMeta);
+  const doc = toExtracted(meta, parseClaudeOutput(fs.readFileSync(dataPath('claude-out', `${job}.json`), 'utf8')));
   writeJson(extractedPath(store, flyerId), doc);
   fs.rmSync(dataPath('claude-in', job), { recursive: true, force: true });
-  log(`extract ${job}: 商品 ${items.length} 件・イベント ${doc.events.length} 件（不採用 ${rejected.length} 件）`);
+  log(
+    `extract ${job}: 商品 ${doc.items.length} 件・イベント ${doc.events.length} 件（不採用 ${doc.rejected.length} 件）`,
+  );
   return doc;
 }
 

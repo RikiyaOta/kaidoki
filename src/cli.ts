@@ -67,6 +67,19 @@ const commands: Record<string, (args: string[]) => Promise<number>> = {
     return upload();
   },
 
+  /** 今の Claude の使用量を、API 料金に換算して表示する（通信なし） */
+  async 'ai-cost'() {
+    const { aiCost } = await import('./compare/cost.ts');
+    console.log(aiCost());
+    return 0;
+  },
+
+  /** 同じチラシを複数のモデルに読ませて比べる（OpenRouter。API キーは標準入力から） */
+  async compare(a) {
+    const { compareCommand } = await import('./compare/compare.ts');
+    return compareCommand(a);
+  },
+
   async help() {
     console.log(`usage: node src/cli.ts <command>
   discover [store...]   チラシページを確認（保存しない）
@@ -76,7 +89,9 @@ const commands: Record<string, (args: string[]) => Promise<number>> = {
   prepare-match         好み判定ジョブを用意
   ingest-match <job>    好み判定の結果を保存
   site-data             サイト用データを生成
-  upload                サイト用データを R2 に置く`);
+  upload                サイト用データを R2 に置く
+  ai-cost               今の Claude の使用量を API 料金に換算
+  compare [options]     モデルを比べる（docs/compare.md）`);
     return 0;
   },
 };

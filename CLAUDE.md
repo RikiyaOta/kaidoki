@@ -12,8 +12,9 @@
 
 ## 秘密情報（必ず守る）
 
-- Mac mini の秘密情報は2つだけ：
+- Mac mini の秘密情報は3つだけ：
   - macOS キーチェーン（service `kaidoki`）の `CLAUDE_CODE_OAUTH_TOKEN`
+  - 同じキーチェーンの `OPENROUTER_API_KEY`（モデルの比較 `mise run compare` だけで使う。任意。本番のパイプラインには渡さない）
   - `local/r2.json`（chmod 600）の R2 キー（`kaidoki-data` のオブジェクトだけを読み書きできる）
 - Cloudflare の API トークンは GitHub の Environment `production` にだけある（platform が書き込む）。
 - **値を読み出さない・表示しない・ファイルに書かない。** `security find-generic-password ... -w` を自分で実行しない。
